@@ -220,15 +220,16 @@ footer .in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 @media(hover:none){.tile .info,.tile .hint{opacity:1}}
 .live{position:fixed;inset:0;z-index:97;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(13,60,80,.88),rgba(5,18,26,.96));}
 .live.on{display:flex}
-.live .stage{position:relative;width:min(78vh,88vw);aspect-ratio:1;transition:transform .9s cubic-bezier(.6,-.2,.7,1),opacity .9s}
-.live canvas{width:100%;height:100%;display:block;border-radius:6px;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 10px #fff}
-.live .fx{position:absolute;inset:-12%;pointer-events:none;overflow:visible}
-.live .cap{position:absolute;left:0;right:0;bottom:-74px;text-align:center;color:#fff}
+.live .stage{position:relative;width:min(64vh,84vw);aspect-ratio:1;margin-top:-40px;transition:transform .9s cubic-bezier(.6,-.2,.7,1),opacity .9s}
+#liveCv{width:100%;height:100%;display:block;border-radius:6px;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 10px #fff}
+.live .fx{width:124%;height:124%;left:-12%;top:-12%}
+.live .fx{position:absolute;pointer-events:none}
+.live .cap{position:absolute;left:0;right:0;bottom:-66px;text-align:center;color:#fff}
 .live .cap b{font-family:var(--serif);font-size:22px;display:block}
 .live .cap small{opacity:.75}
 .live .ring{position:absolute;top:22px;right:26px;display:flex;align-items:center;gap:12px;color:#fff;font-size:14px}
 .live .ring svg{transform:rotate(-90deg)}
-.live .acts{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
+.live .acts{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
 .live .acts button{padding:10px 18px;border-radius:99px;font-size:14px;font-weight:600}
 .live .acts .now{background:var(--coral);color:#fff}.live .acts .no{border:1px solid rgba(255,255,255,.5);color:#fff}
 .flyer{position:fixed;z-index:120;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.4);pointer-events:none;transition:all .85s cubic-bezier(.5,-.3,.6,1);object-fit:cover}
@@ -633,7 +634,7 @@ function startLive(fail){
   if(!L.gl){L.c2=cv.getContext("2d")}
   // 그림 색으로 물고기 색 뽑기
   let pal=["#ef5a3c","#f3c33c","#1f9c98","#ffffff"];
-  try{const t=document.createElement("canvas");t.width=t.height=8;const x=t.getContext("2d");x.drawImage(L.img,0,0,8,8);const d=x.getImageData(0,0,8,8).data;pal=[];for(let k=0;k<64;k+=9)pal.push(`rgb(${d[k*4]},${d[k*4+1]},${d[k*4+2]})`)}catch(e){}
+  try{const t=document.createElement("canvas");t.width=t.height=8;const x=t.getContext("2d");x.drawImage(L.img,0,0,8,8);const d=x.getImageData(0,0,8,8).data;const px=[];for(let k=0;k<64;k++){const r=d[k*4],g=d[k*4+1],b=d[k*4+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);px.push({c:`rgb(${r},${g},${b})`,s:(mx-mn)*(mx>40?1:0)})}px.sort((a,b)=>b.s-a.s);pal=px.slice(0,6).map(q=>q.c)}catch(e){}
   for(let k=0;k<9;k++)L.fish.push({x:Math.random(),y:.15+Math.random()*.7,s:.6+Math.random()*.9,v:(Math.random()<.5?-1:1)*(.05+Math.random()*.07),ph:Math.random()*6,c:pal[k%pal.length]});
   cv.onpointermove=e=>{const r=cv.getBoundingClientRect();L.ms=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
   L.t0=performance.now();requestAnimationFrame(tickLive);

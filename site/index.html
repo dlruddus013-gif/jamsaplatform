@@ -216,7 +216,7 @@ footer .in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 <header class="nav" id="nav">
   <div class="wrap in">
-    <a href="#top" class="logo"><span class="seal">이기<br>성</span>이기성 <span style="font-family:Fraunces;font-style:italic;font-weight:400;opacity:.7;font-size:15px">Mermaid Art</span></a>
+    <a href="#top" class="logo"><span class="seal">기성</span>이기성 <span style="font-family:Fraunces;font-style:italic;font-weight:400;opacity:.7;font-size:15px">Mermaid Art</span></a>
     <nav class="menu">
       <a href="#artist">작가</a><a href="#gallery">작품</a><a href="#living">살아있는 인어</a><a href="#exhibitions">전시</a><a href="#shop">숍</a><a href="#class">클래스</a><a href="#contact">문의</a>
     </nav>
@@ -509,7 +509,8 @@ function fillLb(){const w=view[lbI];$("#lbImg").src=IMG+"w/"+w.slug+".jpg";$("#l
   $("#lbAsk").onclick=()=>{closeLb();presetAsk("원화 구매",w.slug);location.hash="contact"}}
 document.addEventListener("keydown",e=>{if(!$("#lb").classList.contains("on"))return;if(e.key==="Escape")closeLb();if(e.key==="ArrowRight")stepLb(1);if(e.key==="ArrowLeft")stepLb(-1)});
 
-function renderProducts(k){
+let showAll=false;
+function renderProducts(k,keep){if(!keep)showAll=false;
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.k===k));
   let html="";
   if(k==="원화"){
@@ -517,7 +518,9 @@ function renderProducts(k){
   }else{
     html=PRODS.filter(p=>p.kind===k).map(p=>`<div class="prod"><div class="ph"><span class="badge">${esc(p.kind)}</span><img src="${IMG}t/${p.work_slug}.jpg" alt="${esc(p.name)}" loading="lazy"></div><div class="bd"><b>${esc(p.name)}</b><small>${esc(p.option_label)}</small><small>${esc(p.descr)}</small><div class="ft"><span class="price">${won(p.price_won)}</span><button class="btn coral sm" onclick="addCart('${p.id}')">담기</button></div></div></div>`).join("");
   }
-  $("#products").innerHTML=html;
+  const items=html.split('<div class="prod">').filter(Boolean);
+  const lim=showAll?items.length:12;
+  $("#products").innerHTML=items.slice(0,lim).map(x=>'<div class="prod">'+x).join("")+(items.length>lim?`<div style="grid-column:1/-1;text-align:center"><button class="btn dark" onclick="showAll=true;renderProducts('${k}',1)">${items.length-lim}개 더 보기</button></div>`:"");
 }
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>renderProducts(t.dataset.k));
 

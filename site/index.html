@@ -221,6 +221,8 @@ footer .in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .live{position:fixed;inset:0;z-index:97;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(13,60,80,.88),rgba(5,18,26,.96));}
 .live.on{display:flex}
 .live .stage{position:relative;width:min(64vh,84vw);aspect-ratio:1;margin-top:-40px;transition:transform .9s cubic-bezier(.6,-.2,.7,1),opacity .9s}
+#liveVid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;border-radius:6px;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 10px #fff;display:none}
+.live .vbadge{position:absolute;left:12px;top:12px;z-index:3;background:rgba(13,42,58,.8);color:#fff;font-size:11px;padding:4px 10px;border-radius:99px;display:none}
 #liveCv{width:100%;height:100%;display:block;border-radius:6px;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 10px #fff}
 .live .fx{width:124%;height:124%;left:-12%;top:-12%}
 .live .fx{position:absolute;pointer-events:none}
@@ -374,7 +376,7 @@ footer .in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
         <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn coral" id="meGo">인어로 그려주세요 ✦</button><button class="btn ghost" style="color:var(--ink)" id="meSample">샘플 사진으로 해보기</button></div>
       </div>
       <div>
-        <div class="result" id="meRes"><div class="ld"><div style="font-size:44px">🧜‍♀️</div>여기에 나만의 인어 그림이 나타나요</div></div>
+        <div class="result" id="meRes"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_3HIffWpq3GSMBxHpmZpjIn8lEj6/hf_20261208_084151_954148fb-ea49-4533-a4d8-95f7509953a5.png" alt="예시 결과"><span style="position:absolute;left:12px;top:12px;background:rgba(13,42,58,.8);color:#fff;font-size:12px;padding:4px 10px;border-radius:99px">예시 · 샘플 사진 → 레드 허니 담셀 인어</span></div>
         <div class="compare" id="meActs" style="display:none">
           <a class="btn dark sm" id="meDown" download="my-mermaid-leekisung.png">이미지 저장</a>
           <button class="btn coral sm" onclick="presetAsk('기타');document.querySelector('#askForm [name=message]').value='[내 인어 그림] 이 그림을 프린트/액자/굿즈로 만들고 싶어요.';location.hash='contact'">프린트·굿즈로 만들기 문의</button>
@@ -535,7 +537,7 @@ footer .in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 <div class="live" id="live">
   <div class="ring"><svg width="44" height="44"><circle cx="22" cy="22" r="19" stroke="rgba(255,255,255,.2)" stroke-width="3" fill="none"/><circle id="ringC" cx="22" cy="22" r="19" stroke="#f3c33c" stroke-width="3" fill="none" stroke-dasharray="119.4" stroke-dashoffset="119.4" stroke-linecap="round"/></svg><span id="ringT">5초 뒤 장바구니에 담겨요</span></div>
-  <div class="stage" id="stage"><canvas id="liveCv" width="900" height="900"></canvas><canvas class="fx" id="fxCv"></canvas>
+  <div class="stage" id="stage"><canvas id="liveCv" width="900" height="900"></canvas><video id="liveVid" muted playsinline preload="auto"></video><span class="vbadge" id="vbadge">✦ 작가 원화로 만든 5초 영상</span><canvas class="fx" id="fxCv"></canvas>
     <div class="cap"><b id="liveTitle"></b><small id="liveSub"></small></div></div>
   <div class="acts"><button class="now" onclick="finishLive(true)">바로 담기</button><button class="no" onclick="finishLive(false)">담지 않고 닫기</button></div>
 </div>
@@ -672,6 +674,8 @@ $("#askForm").onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySe
   try{await post("lks_inquiries",{kind:f.kind.value,name:f.name.value.trim(),contact:f.contact.value.trim(),work_slug:f.work_slug.value||null,message:f.message.value.trim()});$("#askOk").classList.add("on");f.reset()}catch(err){toast("전송에 실패했습니다. 잠시 후 다시 시도해 주세요.")}b.disabled=false}
 
 
+const VBASE="https://d8j0ntlcm91z4.cloudfront.net/user_3HIffWpq3GSMBxHpmZpjIn8lEj6/hf_20261208_";
+const VIDEOS={"w30": "083722_81508e97-fd2c-4e3e-bb63-6410547b3ce8", "w21": "083722_6e5960bd-e943-4285-a346-9fdf31e1e212", "w01": "084447_72301a85-89da-4c30-b722-b137981d3658", "w02": "084505_04e7fda4-5520-4089-99fe-8c54c73a880f", "w03": "084443_ea299414-657b-445d-ad47-9aabb9ff96d4", "w04": "084445_c4cd2b25-a5a3-4ad5-812c-f9288b14dd62", "w05": "084445_c23db8f3-86f6-47e1-a4f2-d1411f7e13cc", "w06": "084443_62ee5b0c-e7ec-4060-bd6a-87cf0ce16ddb", "w07": "084444_ec7650e3-9e2a-4353-9c04-233bd77af6bd", "w08": "084443_a6b4ff36-34cb-47b1-83fa-837c70c1dab8", "w09": "084444_079bea89-ac87-4ce1-8835-21cb1208f2b6", "w10": "084444_8fdb3134-88d9-4043-8209-52ecbd2150ce", "w11": "084443_7c3de1db-06d0-460b-87c2-a5728d3f8e37", "w12": "084443_e9d36943-5860-411d-a3f0-e5d799df7f4e", "w13": "084536_129dcea0-1d92-45f5-87b8-314ead879180", "w15": "084536_dea3910b-00ac-40f9-b01d-39790f523d8b", "w16": "084537_d1af2cd7-62c1-437f-abde-75b8192beb31", "w17": "084536_b6dba9d3-b83f-46f0-879f-2c6054535643", "w18": "084536_bb2e0fd2-bc3a-4f2f-85c5-3e569beea7ea", "w19": "084536_d2d3f43f-70b5-4641-8ef1-a755776d96df", "w20": "084535_aad8bee2-325e-4383-9195-3240920ca6da", "w22": "084536_6f1b15c1-d32d-432d-9ba4-76fbeb86728d", "w23": "084537_39721d7f-940c-4768-96e1-a1a2e160179e", "w24": "084535_3ab3ec18-5cb3-4655-806d-5f69b71ed3a6", "w25": "084536_b1664839-ffab-47c8-a0bb-367fd778b188", "w26": "084614_7800cdd6-829b-43ee-9344-c93745f0b75a", "w27": "084610_82344950-1c46-46c7-a4f0-8ab5ebf5e171", "w28": "084611_ad4bda76-3eab-4082-849e-d7570bc290ee", "w29": "084610_f5e1b629-a976-4ae7-882c-4e2e8dedff56", "w31": "084610_b446e9ab-061a-484b-902e-d567ca0ce4f1", "w32": "084613_59d5fd32-a4a1-4cfb-af9a-796b57c73023", "w33": "084611_43e45945-50c8-4811-9a3d-ae9588b873bf", "w34": "084613_5b89803c-85fa-4200-afed-f1baff72c8a3", "w35": "084609_f1043111-1bad-4b16-8a41-09afac9a0d37", "w36": "084609_6e1514d7-6ae0-4456-9f3e-eeed76628ec0", "w39": "084614_90ca21c9-aa0c-4bfd-8404-273e47dd2bfb", "w40": "084609_952949a3-5de0-415e-8ca7-1b15c2053b1e", "w47": "084638_9482d4b7-6b92-4eee-bf14-f6bdeb43ade5", "w48": "084639_823e21d4-8821-4030-b942-f2e220c97cc2"};
 /* ===== 살아 숨쉬는 그림 (WebGL 물결·호흡 + 파티클) → 장바구니 ===== */
 const LIVE_MS=5000;let LV=null;
 const VS="attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0,1);}";
@@ -699,7 +703,13 @@ function liveWork(i,el){
   stage.style.transform=`translate(${r.left+r.width/2-(sr.left+sr.width/2)}px,${r.top+r.height/2-(sr.top+sr.height/2)}px) scale(${r.width/sr.width})`;
   requestAnimationFrame(()=>{stage.style.transition="transform .7s cubic-bezier(.2,.8,.2,1)";stage.style.transform="none"});
   LV={w,p,img,t0:0,done:false,ms:[.5,.5],fish:[],bub:[]};
-  img.onload=()=>startLive();img.onerror=()=>startLive(true);
+  const vid=$("#liveVid"),vs=VIDEOS[w.slug];
+  vid.style.display="none";$("#vbadge").style.display="none";vid.pause();
+  if(vs){LV.video=true;vid.src=VBASE+vs+".mp4";vid.poster=IMG+"w/"+w.slug+".jpg";vid.currentTime=0;vid.style.display="block";$("#vbadge").style.display="block";
+    const go=()=>{vid.play().catch(()=>{});if(!LV.t0){LV.t0=performance.now();requestAnimationFrame(tickLive)}};
+    vid.oncanplay=go;setTimeout(()=>{if(LV&&!LV.t0){LV.video=false;vid.style.display="none";$("#vbadge").style.display="none";img.complete?startLive():img.onload=()=>startLive()}},2500);
+    img.onload=null;}
+  else{img.onload=()=>startLive();img.onerror=()=>startLive(true);}
 }
 function startLive(fail){
   const cv=$("#liveCv"),L=LV;let gl=null;
@@ -726,9 +736,10 @@ function env(t){return Math.min(1,t/700)*Math.min(1,Math.max(0,(LIVE_MS-t)/600))
 function tickLive(now){
   const L=LV;if(!L||L.done)return;const t=now-L.t0,s=t/1000,a=env(t),br=Math.sin(s*2.4)*.5+.5;
   const cv=$("#liveCv");
-  if(L.gl){const gl=L.gl;gl.viewport(0,0,cv.width,cv.height);gl.uniform1f(L.u.tm,s);gl.uniform1f(L.u.amp,a);gl.uniform1f(L.u.br,br*a);gl.uniform2f(L.u.ms,L.ms[0],L.ms[1]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+  if(L.video){}
+  else if(L.gl){const gl=L.gl;gl.viewport(0,0,cv.width,cv.height);gl.uniform1f(L.u.tm,s);gl.uniform1f(L.u.amp,a);gl.uniform1f(L.u.br,br*a);gl.uniform2f(L.u.ms,L.ms[0],L.ms[1]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
   else{const x=L.c2,W=cv.width;x.clearRect(0,0,W,W);const sl=6;for(let y=0;y<W;y+=sl){const dx=Math.sin(y/40+s*2.2)*8*a;x.drawImage(L.img,0,y/W*L.img.height,L.img.width,sl/W*L.img.height,dx,y,W,sl)}}
-  const st=$("#stage");if(t>750){st.style.transition="none";st.style.transform=`translateY(${Math.sin(s*1.6)*6*a}px) rotate(${Math.sin(s*1.1)*.8*a}deg) scale(${1+br*.012*a})`}
+  const st=$("#stage");if(t>750&&!L.video){st.style.transition="none";st.style.transform=`translateY(${Math.sin(s*1.6)*6*a}px) rotate(${Math.sin(s*1.1)*.8*a}deg) scale(${1+br*.012*a})`}
   drawFx(s,a);
   const k=Math.min(1,t/LIVE_MS);$("#ringC").style.strokeDashoffset=119.4*(1-k);$("#ringT").textContent=`${Math.ceil((LIVE_MS-t)/1000)}초 뒤 장바구니에 담겨요`;
   if(t>=LIVE_MS){finishLive(true);return}
@@ -740,7 +751,7 @@ function drawFx(s,a){
   const x=f.getContext("2d"),W=f.width,H=f.height,L=LV;x.clearRect(0,0,W,H);x.globalAlpha=a;
   if(Math.random()<.35)L.bub.push({x:.12+Math.random()*.76,y:.9,r:2+Math.random()*6,v:.08+Math.random()*.12,ph:Math.random()*6});
   L.bub=L.bub.filter(b=>b.y>-.05);L.bub.forEach(b=>{b.y-=b.v/60;const bx=(b.x+Math.sin(s*3+b.ph)*.006)*W;x.beginPath();x.arc(bx,b.y*H,b.r*dpr,0,7);x.strokeStyle="rgba(255,255,255,.75)";x.lineWidth=1.2*dpr;x.stroke();x.beginPath();x.arc(bx-b.r*dpr*.35,b.y*H-b.r*dpr*.35,b.r*dpr*.25,0,7);x.fillStyle="rgba(255,255,255,.8)";x.fill()});
-  L.fish.forEach(fs=>{fs.x+=fs.v/60;if(fs.x>1.1)fs.x=-.1;if(fs.x<-.1)fs.x=1.1;const px=fs.x*W,py=(fs.y+Math.sin(s*2+fs.ph)*.015)*H,sz=14*fs.s*dpr,dir=fs.v>0?1:-1,wag=Math.sin(s*12+fs.ph)*.35;
+  if(!L.video)L.fish.forEach(fs=>{fs.x+=fs.v/60;if(fs.x>1.1)fs.x=-.1;if(fs.x<-.1)fs.x=1.1;const px=fs.x*W,py=(fs.y+Math.sin(s*2+fs.ph)*.015)*H,sz=14*fs.s*dpr,dir=fs.v>0?1:-1,wag=Math.sin(s*12+fs.ph)*.35;
     x.save();x.translate(px,py);x.scale(dir,1);x.fillStyle=fs.c;x.beginPath();x.ellipse(0,0,sz,sz*.45,0,0,7);x.fill();
     x.beginPath();x.moveTo(-sz*.85,0);x.lineTo(-sz*1.6,-sz*.55+wag*sz);x.lineTo(-sz*1.6,sz*.55+wag*sz);x.closePath();x.fill();
     x.fillStyle="#fff";x.beginPath();x.arc(sz*.5,-sz*.08,sz*.14,0,7);x.fill();x.fillStyle="#111";x.beginPath();x.arc(sz*.54,-sz*.08,sz*.07,0,7);x.fill();x.restore()});
@@ -748,9 +759,9 @@ function drawFx(s,a){
 }
 function finishLive(add){
   const L=LV;if(!L||L.done)return;L.done=true;
-  const live=$("#live"),close=()=>{live.classList.remove("on");document.body.style.overflow="";$("#stage").style.transition="none";$("#stage").style.transform="none";$("#stage").style.opacity=1;LV=null};
+  const live=$("#live"),close=()=>{$("#liveVid").pause();live.classList.remove("on");document.body.style.overflow="";$("#stage").style.transition="none";$("#stage").style.transform="none";$("#stage").style.opacity=1;LV=null};
   if(!add||!L.p){close();if(add&&!L.p){presetAsk("원화 구매",L.w.slug);location.hash="contact"}return}
-  const cv=$("#liveCv"),r=cv.getBoundingClientRect(),fl=document.createElement("img");fl.src=IMG+"t/"+L.w.slug+".jpg";fl.className="flyer";
+  const cv=L.video?$("#liveVid"):$("#liveCv"),r=cv.getBoundingClientRect(),fl=document.createElement("img");fl.src=IMG+"t/"+L.w.slug+".jpg";fl.className="flyer";
   Object.assign(fl.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});document.body.appendChild(fl);close();
   const cb=(innerWidth<=860?document.querySelector(".mbar button"):$(".cartbtn")).getBoundingClientRect();
   requestAnimationFrame(()=>requestAnimationFrame(()=>Object.assign(fl.style,{left:cb.left+cb.width/2-14+"px",top:cb.top+cb.height/2-14+"px",width:"28px",height:"28px",opacity:.4,borderRadius:"50%"})));
@@ -760,6 +771,7 @@ document.addEventListener("keydown",e=>{if(LV&&e.key==="Escape")finishLive(false
 
 /* ===== 내 사진 → 작가 화풍 인어 ===== */
 const MOTIFS=[["w30","레드 허니 담셀"],["w14","피그미 해마"],["w10","블루 탱"],["w34","정원장어"],["w24","엠퍼러 엔젤"],["w09","리본 일"],["w07","복어"],["w01","핑크 머메이드"]];
+const SAMPLE_OUT="https://d8j0ntlcm91z4.cloudfront.net/user_3HIffWpq3GSMBxHpmZpjIn8lEj6/hf_20261208_084151_954148fb-ea49-4533-a4d8-95f7509953a5.png";
 const SAMPLE="https://d8j0ntlcm91z4.cloudfront.net/user_3HIffWpq3GSMBxHpmZpjIn8lEj6/hf_20261208_083548_487e2021-656e-4af2-bd67-a8b3bb78e7e9.png";
 let meData=null,meUrl=null;
 $("#motifs").innerHTML=MOTIFS.map(([k,n],i)=>`<label><input type="radio" name="motif" value="${k}" ${i===0?"checked":""}><img src="${IMG}t/${k}.jpg" alt="${n}" loading="lazy"><span>${n}</span></label>`).join("");
@@ -779,7 +791,7 @@ async function meRun(){
   try{const r=await fetch("/api/transform",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(meData?{image:meData,motif}:{imageUrl:meUrl,motif})});
     const j=await r.json();if(!r.ok||!j.image)throw new Error((j.error||"실패")+(j.detail?" · "+j.detail:""));
     res.innerHTML=`<img src="${j.image}" alt="내 인어 그림">`;$("#meDown").href=j.image;$("#meActs").style.display="flex";
-  }catch(e){res.innerHTML=`<div class="ld"><div style="font-size:36px">🌊</div>${esc(e.message)}<br><small>잠시 후 다시 시도해 주세요</small></div>`}
+  }catch(e){if(meUrl===SAMPLE){res.innerHTML=`<img src="${SAMPLE_OUT}" alt="샘플 결과">`;$("#meDown").href=SAMPLE_OUT;$("#meActs").style.display="flex";toast("샘플 결과를 보여드려요")}else res.innerHTML=`<div class="ld"><div style="font-size:36px">🌊</div>AI 변환 서비스 준비 중이에요<br><small>${esc(e.message).slice(0,80)}</small></div>`}
   clearInterval(tm);$("#meGo").disabled=false}
 
 const nav=$("#nav");addEventListener("scroll",()=>nav.classList.toggle("solid",scrollY>60),{passive:true});

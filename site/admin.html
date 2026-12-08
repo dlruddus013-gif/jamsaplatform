@@ -13,17 +13,21 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;ove
 th,td{padding:10px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}th{background:#0d2a3a;color:#fff;font-weight:500}
 .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kpi div{background:#fff;border-radius:12px;padding:16px}.kpi b{font-size:24px;display:block}
 small{color:#6b7378}
-</style></head><body><div class="w">
+.pg{background:#fff;border-radius:12px;padding:22px;display:grid;gap:12px;max-width:720px}
+.pg label{display:grid;gap:4px;font-size:13px;color:#6b7378}.pg input[type=text],.pg input[type=password]{width:100%}
+.pg .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.ok{color:#1c6b47}.bad{color:#c0392b}
+.guide{background:#f6efe4;border-radius:10px;padding:14px;font-size:13px;line-height:1.7}
+.sm{padding:6px 10px;font-size:13px}</style></head><body><div class="w">
 <h1>이기성 Mermaid Art · 관리자</h1>
 <div class="login"><input id="pw" type="password" placeholder="관리자 비밀번호"><button onclick="load()">불러오기</button></div>
 <div id="app" style="display:none">
 <div class="kpi" id="kpi"></div>
-<div class="tabs"><button class="on" data-t="orders">주문</button><button data-t="bookings">클래스 신청</button><button data-t="inquiries">문의</button></div>
+<div class="tabs"><button class="on" data-t="orders">주문</button><button data-t="bookings">클래스 신청</button><button data-t="inquiries">문의</button><button data-t="pg">PG 결제 설정</button></div>
 <div id="tbl"></div></div></div>
 <script>
 const SB="https://ewxquecxsxsfhyzfaaci.supabase.co",KEY="sb_publishable_G2wWHOhRazQUn2nkNr7ZWg_xasgzW_O";
 const H={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"};
-let D=null,T="orders";const ST=["접수","입금확인","발송/확정","완료","취소"];
+let D=null,T="orders";const ST=["접수","입금대기","결제대기","결제완료","입금확인","제작중","발송/확정","완료","취소","결제취소"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const won=n=>(n||0).toLocaleString("ko-KR")+"원";
 async function rpc(fn,body){const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:"POST",headers:H,body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text());return r.status===204?null:r.json()}
@@ -31,11 +35,36 @@ async function load(){try{D=await rpc("lks_admin_dump",{p_pass:pw.value});app.st
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{T=b.dataset.t;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));render()});
 async function setSt(t,id,s){await rpc("lks_admin_status",{p_pass:pw.value,p_table:t,p_id:id,p_status:s});await load()}
 function sel(t,r){return `<select onchange="setSt('${t}',${r.id},this.value)">${ST.map(s=>`<option ${s===r.status?"selected":""}>${s}</option>`).join("")}</select>`}
-function render(){
+const PM={CARD:"카드",EASY_PAY:"간편결제",TRANSFER:"계좌이체",VIRTUAL_ACCOUNT:"가상계좌",BANK:"무통장"};
+async function pgCancel(pid){const reason=prompt("취소 사유를 입력하세요 (고객에게 환불됩니다)","고객 요청 취소");if(reason===null)return;
+  const r=await fetch(`${SB}/functions/v1/lks-pay`,{method:"POST",headers:H,body:JSON.stringify({action:"cancel",paymentId:pid,pass:pw.value,reason})}).then(x=>x.json());
+  alert(r.status==="결제취소"?"결제가 취소(환불)되었습니다.":"취소 실패: "+(r.error||r.status));await load()}
+async function renderPG(){const c=await rpc("lks_admin_pay_config",{p_pass:pw.value,p_cfg:null});
+  tbl.innerHTML=`<div class="pg">
+  <div class="guide"><b>PortOne(포트원) V2 연동 방법</b><br>
+  ① <a href="https://admin.portone.io" target="_blank">admin.portone.io</a> 가입 → [결제 연동] → [연동 정보]에서 <b>Store ID</b>와 <b>V2 API Secret</b> 확인<br>
+  ② [채널 관리]에서 계약한 PG(KG이니시스·토스페이먼츠·KG모빌리언스·NHN KCP·카카오페이·네이버페이 등) 채널을 추가하고 <b>채널 키</b> 복사 — 계약 전엔 <b>테스트 채널</b>로 바로 시험 가능<br>
+  ③ 아래에 붙여넣고 저장 → [연결 확인] → [결제 사용] 켜기<br>
+  ④ 포트원 [결제 연동]→[웹훅]에 아래 주소 등록(가상계좌 입금·취소 자동 반영)<br><code>${SB}/functions/v1/lks-pay</code></div>
+  <div class="row"><label style="display:flex;gap:6px;align-items:center;color:#1b2328"><input type="checkbox" id="pgOn" ${c.enabled?"checked":""}> 결제 사용</label>
+  <label style="display:flex;gap:6px;align-items:center;color:#1b2328"><input type="checkbox" id="pgTest" ${c.test_mode?"checked":""}> 테스트 모드 안내 표시</label></div>
+  <label>Store ID<input type="text" id="pgStore" value="${esc(c.store_id||"")}" placeholder="store-xxxxxxxx-xxxx-..."></label>
+  <label>카드 채널 키<input type="text" id="pgCard" value="${esc(c.channel_card||"")}" placeholder="channel-key-..."></label>
+  <label>간편결제 채널 키 (카카오페이·네이버페이·토스페이 등)<input type="text" id="pgEasy" value="${esc(c.channel_easy||"")}"></label>
+  <label>계좌이체 채널 키<input type="text" id="pgTr" value="${esc(c.channel_transfer||"")}"></label>
+  <label>가상계좌 채널 키<input type="text" id="pgVb" value="${esc(c.channel_vbank||"")}"></label>
+  <label>V2 API Secret ${c.has_api_secret?'<span class="ok">(저장됨 · 바꿀 때만 입력)</span>':'<span class="bad">(미입력)</span>'}<input type="password" id="pgSecret" placeholder="새로 입력할 때만"></label>
+  <div class="row"><button onclick="savePG()">저장</button><button style="background:#1f9c98" onclick="pingPG()">연결 확인</button><span id="pgMsg"></span></div>
+  <div class="guide">채널 키를 넣은 결제수단만 주문 화면에 나타납니다. 무통장입금은 항상 표시됩니다.<br>결제 금액은 서버에서 상품 가격으로 다시 계산하고, 결제 후 포트원에서 실제 결제 금액을 조회해 대조합니다. 금액이 다르면 자동 취소됩니다.</div>
+  <hr style="border:0;border-top:1px solid #eee"><label>관리자 비밀번호 변경<input type="password" id="newPw" placeholder="8자 이상"></label><div><button onclick="chgPw()">비밀번호 변경</button></div></div>`}
+async function savePG(){await rpc("lks_admin_pay_config",{p_pass:pw.value,p_cfg:{enabled:pgOn.checked,test_mode:pgTest.checked,store_id:pgStore.value.trim(),channel_card:pgCard.value.trim(),channel_easy:pgEasy.value.trim(),channel_transfer:pgTr.value.trim(),channel_vbank:pgVb.value.trim(),api_secret:pgSecret.value.trim()}});pgMsg.innerHTML='<span class="ok">저장되었습니다</span>';renderPG()}
+async function pingPG(){pgMsg.textContent="확인 중…";const r=await fetch(`${SB}/functions/v1/lks-pay`,{method:"POST",headers:H,body:JSON.stringify({action:"ping",pass:pw.value})}).then(x=>x.json());pgMsg.innerHTML=r.ok?'<span class="ok">포트원 API 연결 정상</span>':`<span class="bad">연결 실패: ${esc(r.error||r.status)}</span>`}
+async function chgPw(){if(newPw.value.length<8)return alert("8자 이상 입력하세요");await rpc("lks_admin_change_pass",{p_pass:pw.value,p_new:newPw.value});pw.value=newPw.value;alert("변경되었습니다")}
+function render(){if(T==="pg"){renderPG();return}
   const o=D.orders,b=D.bookings,q=D.inquiries;
   kpi.innerHTML=`<div><small>주문</small><b>${o.length}</b></div><div><small>주문 금액(취소 제외)</small><b>${won(o.filter(x=>x.status!=="취소").reduce((a,x)=>a+x.total_won,0))}</b></div><div><small>클래스 신청</small><b>${b.length}</b></div><div><small>문의</small><b>${q.length}</b></div>`;
   const d=s=>new Date(s).toLocaleString("ko-KR");
-  if(T==="orders")tbl.innerHTML=`<table><tr><th>일시</th><th>주문자</th><th>상품</th><th>금액</th><th>주소/메모</th><th>상태</th></tr>${o.map(r=>`<tr><td>${d(r.created_at)}</td><td>${esc(r.buyer_name)}<br><small>${esc(r.phone)}<br>${esc(r.email||"")}</small></td><td>${(r.items||[]).map(i=>`${esc(i.name)} × ${i.qty}`).join("<br>")}</td><td>${won(r.total_won)}</td><td>${esc(r.address)}<br><small>${esc(r.memo||"")}</small></td><td>${sel("orders",r)}</td></tr>`).join("")}</table>`;
+  if(T==="orders")tbl.innerHTML=`<table><tr><th>일시</th><th>주문자</th><th>상품</th><th>금액·결제</th><th>주소/메모</th><th>상태</th></tr>${o.map(r=>`<tr><td>${d(r.created_at)}<br><small>${esc(r.payment_id||"")}</small></td><td>${esc(r.buyer_name)}<br><small>${esc(r.phone)}<br>${esc(r.email||"")}</small></td><td>${(r.items||[]).map(i=>`${esc(i.name)} × ${i.qty}`).join("<br>")}</td><td>${won(r.total_won)}<br><small>${esc(PM[r.pay_method]||r.pay_method||"")} · ${esc(r.pay_status||"")}${r.pg_provider?" · "+esc(r.pg_provider):""}</small>${r.pay_status==="PAID"?`<br><button class="sm" style="background:#c0392b;margin-top:6px" onclick="pgCancel('${r.payment_id}')">PG 결제취소</button>`:""}</td><td>${esc(r.address)}<br><small>${esc(r.memo||"")}</small></td><td>${sel("orders",r)}</td></tr>`).join("")}</table>`;
   if(T==="bookings")tbl.innerHTML=`<table><tr><th>일시</th><th>클래스</th><th>신청자</th><th>희망일정/인원</th><th>메모</th><th>상태</th></tr>${b.map(r=>`<tr><td>${d(r.created_at)}</td><td>${esc(r.class_id)}</td><td>${esc(r.name)}<br><small>${esc(r.phone)}</small></td><td>${esc(r.wish_date||"")} / ${r.headcount}명</td><td>${esc(r.memo||"")}</td><td>${sel("bookings",r)}</td></tr>`).join("")}</table>`;
   if(T==="inquiries")tbl.innerHTML=`<table><tr><th>일시</th><th>종류</th><th>이름/연락처</th><th>작품</th><th>내용</th><th>상태</th></tr>${q.map(r=>`<tr><td>${d(r.created_at)}</td><td>${esc(r.kind)}</td><td>${esc(r.name)}<br><small>${esc(r.contact)}</small></td><td>${esc(r.work_slug||"")}</td><td>${esc(r.message)}</td><td>${sel("inquiries",r)}</td></tr>`).join("")}</table>`;
 }

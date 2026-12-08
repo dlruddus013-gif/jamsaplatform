@@ -235,7 +235,15 @@ footer .in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .flyer{position:fixed;z-index:120;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.4);pointer-events:none;transition:all .85s cubic-bezier(.5,-.3,.6,1);object-fit:cover}
 .cartbtn.bump b{animation:bump .5s}
 @keyframes bump{40%{transform:scale(1.7)}}
+.paym{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.paym label{display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:11px 8px;font-size:14px;cursor:pointer;opacity:1;color:var(--ink)}
+.paym input{display:none}.paym label:has(input:checked){border-color:var(--coral);background:#fff3ef;font-weight:600}
+.paynote{font-size:12px;color:var(--mute)}
+.payres{position:fixed;inset:0;z-index:110;background:rgba(8,22,30,.7);display:none;align-items:center;justify-content:center;padding:20px}.payres.on{display:flex}
+.payres .box{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:30px;text-align:center}
+.payres h3{font-family:var(--serif);font-size:24px;margin:8px 0}
 </style>
+<script src="https://cdn.portone.io/v2/browser-sdk.js" async></script>
 </head>
 <body>
 
@@ -373,7 +381,7 @@ footer .in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <div class="products" id="products"></div>
     <div class="policy">
       <div><b>배송</b>3,000원 · 5만원 이상 무료<br>프린트 제작 후 3~5일 내 발송</div>
-      <div><b>결제</b>주문 접수 후 무통장 입금 안내<br>(카드결제 준비 중)</div>
+      <div><b>결제</b>신용·체크카드 · 간편결제<br>계좌이체 · 가상계좌 · 무통장</div>
       <div><b>교환·환불</b>수령 7일 이내 미개봉 시 가능<br>주문 제작 피규어 제외</div>
       <div><b>정품 보증</b>모든 원화·프린트에<br>작가 제작 인증서 동봉</div>
     </div>
@@ -451,15 +459,18 @@ footer .in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 <div class="modal" id="orderModal" onclick="if(event.target===this)this.classList.remove('on')">
   <div class="box">
-    <h3>주문하기</h3><p class="s">주문 접수 후 입금 계좌와 발송 일정을 문자로 안내드립니다.</p>
+    <h3>주문하기</h3><p class="s">결제 완료 후 제작·발송 일정을 문자로 안내드립니다.</p>
     <form class="f" id="orderForm">
       <div class="two"><label>이름<input name="buyer_name" required maxlength="40"></label><label>휴대폰<input name="phone" required inputmode="tel" pattern="[0-9\- ]{8,20}" placeholder="010-0000-0000"></label></div>
       <label>이메일 (선택)<input name="email" type="email"></label>
       <label>배송 주소<input name="address" required></label>
       <label>요청사항<textarea name="memo" style="min-height:70px"></textarea></label>
+      <div style="font-size:13px;opacity:.75">결제 수단</div>
+      <div class="paym" id="payMethods"></div>
+      <div class="paynote" id="payNote"></div>
       <div class="sum t" id="orderTotal"></div>
       <label class="agree"><input type="checkbox" required> 주문·배송을 위한 개인정보 수집·이용에 동의합니다.</label>
-      <button class="btn coral" type="submit">주문 접수</button>
+      <button class="btn coral" type="submit" id="payBtn">결제하기</button>
       <div class="ok" id="orderOk"></div>
     </form>
   </div>
@@ -486,6 +497,7 @@ footer .in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <div class="cap"><b id="liveTitle"></b><small id="liveSub"></small></div></div>
   <div class="acts"><button class="now" onclick="finishLive(true)">바로 담기</button><button class="no" onclick="finishLive(false)">담지 않고 닫기</button></div>
 </div>
+<div class="payres" id="payRes"><div class="box"><div style="font-size:40px" id="prIcon">🐚</div><h3 id="prTitle"></h3><p id="prMsg" style="color:var(--mute);font-size:15px;white-space:pre-line"></p><button class="btn coral" style="margin-top:18px" onclick="this.closest('.payres').classList.remove('on')">확인</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -510,7 +522,7 @@ async function boot(){
   $("#statWorks").textContent=WORKS.length||46;
   renderHero();renderMorph();renderChips();renderGrid();renderProducts("아트프린트");renderClasses();
   $("#askWork").innerHTML='<option value="">선택 안 함</option>'+WORKS.map(w=>`<option value="${w.slug}">${esc(w.title_ko)}</option>`).join("");
-  renderCart();
+  renderCart();loadPayCfg();
 }
 function renderHero(){
   const f=WORKS.filter(w=>w.featured);if(!f.length)return;
@@ -578,11 +590,40 @@ function renderCart(){
 }
 function openCart(){renderCart();$("#drawer").classList.add("on");$("#dim").classList.add("on")}
 function closeCart(){$("#drawer").classList.remove("on");$("#dim").classList.remove("on")}
-function openOrder(){closeCart();const t=totals();$("#orderTotal").innerHTML=`<span>결제 예정 금액</span><span>${won(t.total)}</span>`;$("#orderOk").classList.remove("on");$("#orderModal").classList.add("on")}
-$("#orderForm").onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector("button[type=submit]");b.disabled=true;
-  const items=cartLines().map(({p,q})=>({id:p.id,name:p.name,price:p.price_won,qty:q}));const t=totals();
-  try{await post("lks_orders",{buyer_name:f.buyer_name.value.trim(),phone:f.phone.value.trim(),email:f.email.value.trim()||null,address:f.address.value.trim(),memo:f.memo.value.trim(),items:[...items,{id:"shipping",name:"배송비",price:t.ship,qty:1}],total_won:t.total});
-    $("#orderOk").textContent=`주문이 접수되었습니다 (${won(t.total)}). 입금 계좌를 문자로 보내드릴게요.`;$("#orderOk").classList.add("on");CART={};saveCart();f.reset()}catch(err){toast("주문 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.")}b.disabled=false}
+let PAYCFG=null;
+const PAY_ALL=[["CARD","💳 카드","channel_card"],["EASY_PAY","⚡ 간편결제","channel_easy"],["TRANSFER","🏦 계좌이체","channel_transfer"],["VIRTUAL_ACCOUNT","🧾 가상계좌","channel_vbank"],["BANK","✉️ 무통장입금",null]];
+async function loadPayCfg(){try{PAYCFG=(await get("lks_pay_config","select=*&id=eq.1"))[0]||null}catch(e){PAYCFG=null}}
+function payMethods(){const on=PAYCFG&&PAYCFG.enabled&&PAYCFG.store_id;return PAY_ALL.filter(([k,,ch])=>k==="BANK"||(on&&PAYCFG[ch]))}
+function openOrder(){closeCart();const t=totals();$("#orderTotal").innerHTML=`<span>결제 금액</span><span>${won(t.total)}</span>`;$("#orderOk").classList.remove("on");
+  const ms=payMethods();$("#payMethods").innerHTML=ms.map(([k,l],i)=>`<label><input type="radio" name="pm" value="${k}" ${i===0?"checked":""}>${l}</label>`).join("");
+  const note=()=>{const v=($("#orderForm").pm||{}).value;$("#payNote").textContent=v==="BANK"?"주문 접수 후 입금 계좌를 문자로 보내드립니다. 입금 확인 후 제작에 들어갑니다.":(PAYCFG&&PAYCFG.test_mode?"※ 현재 테스트 결제 모드입니다. 실제 출금되지 않습니다.":"결제창에서 안전하게 결제가 진행됩니다.");$("#payBtn").textContent=v==="BANK"?"주문 접수":`${won(t.total)} 결제하기`};
+  document.querySelectorAll("#payMethods input").forEach(x=>x.onchange=note);note();
+  $("#orderModal").classList.add("on")}
+function payResult(ok,title,msg){$("#prIcon").textContent=ok?"🧜‍♀️":"🌊";$("#prTitle").textContent=title;$("#prMsg").textContent=msg;$("#payRes").classList.add("on")}
+async function rpc(fn,body){const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:"POST",headers:H,body:JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j&&j.message||"error");return j}
+async function completePay(paymentId){const r=await fetch(`${SB}/functions/v1/lks-pay`,{method:"POST",headers:H,body:JSON.stringify({action:"complete",paymentId})});return r.json()}
+$("#orderForm").onsubmit=async e=>{e.preventDefault();const f=e.target,b=$("#payBtn");b.disabled=true;
+  const method=(f.pm||{}).value||"BANK";
+  try{
+    const o=await rpc("lks_create_order",{p_items:cartLines().map(({p,q})=>({id:p.id,qty:q})),p_buyer:f.buyer_name.value.trim(),p_phone:f.phone.value.trim(),p_email:f.email.value.trim(),p_address:f.address.value.trim(),p_memo:f.memo.value.trim(),p_method:method});
+    if(method==="BANK"){$("#orderModal").classList.remove("on");CART={};saveCart();f.reset();payResult(true,"주문이 접수되었습니다",`주문번호 ${o.payment_id} · ${won(o.total)}\n입금 계좌를 문자로 보내드릴게요.`);b.disabled=false;return}
+    if(!window.PortOne){throw new Error("결제 모듈을 불러오지 못했습니다")}
+    const ch=PAY_ALL.find(x=>x[0]===method)[2];
+    const req={storeId:PAYCFG.store_id,channelKey:PAYCFG[ch],paymentId:o.payment_id,orderName:o.order_name,totalAmount:o.total,currency:"CURRENCY_KRW",payMethod:method,
+      customer:{fullName:f.buyer_name.value.trim(),phoneNumber:f.phone.value.replace(/[^0-9]/g,""),email:f.email.value.trim()||undefined},
+      redirectUrl:location.origin+location.pathname+"?paid=1",noticeUrls:[`${SB}/functions/v1/lks-pay`]};
+    if(method==="VIRTUAL_ACCOUNT")req.virtualAccount={accountExpiry:{validHours:72}};
+    const res=await PortOne.requestPayment(req);
+    if(res&&res.code){payResult(false,"결제가 완료되지 않았어요",res.message||"결제를 취소했거나 실패했습니다.");b.disabled=false;return}
+    const v=await completePay(o.payment_id);
+    if(v.ok){$("#orderModal").classList.remove("on");CART={};saveCart();f.reset();payResult(true,v.status==="결제완료"?"결제가 완료되었습니다":"가상계좌가 발급되었습니다",`주문번호 ${o.payment_id} · ${won(o.total)}\n제작·발송 일정을 문자로 안내드릴게요.`)}
+    else payResult(false,"결제 확인 중 문제가 생겼어요",`주문번호 ${o.payment_id}를 문의에 남겨 주세요. (${v.status||v.error||""})`);
+  }catch(err){toast("결제를 시작하지 못했습니다: "+err.message)}
+  b.disabled=false}
+// 모바일 결제 후 리다이렉트 복귀
+(async()=>{const q=new URLSearchParams(location.search);const pid=q.get("paymentId");if(!pid||!q.get("paid"))return;history.replaceState(null,"",location.pathname);
+  if(q.get("code")){payResult(false,"결제가 완료되지 않았어요",q.get("message")||"");return}
+  const v=await completePay(pid);if(v.ok){CART={};saveCart();payResult(true,"결제가 완료되었습니다",`주문번호 ${pid}`)}else payResult(false,"결제 확인 중 문제가 생겼어요",`주문번호 ${pid}를 문의에 남겨 주세요.`)})();
 
 function presetAsk(kind,slug){const f=$("#askForm");f.kind.value=kind;if(slug)f.work_slug.value=slug}
 $("#askForm").onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector("button[type=submit]");b.disabled=true;

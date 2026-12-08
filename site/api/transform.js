@@ -63,7 +63,7 @@ Keep the person recognisable: same face shape, hairstyle, hair colour, skin tone
       })
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return res.status(502).json({ error: "AI 변환 실패", detail: j?.error?.message || r.status });
+    if (!r.ok) { console.error("gateway", r.status, JSON.stringify(j).slice(0,500)); return res.status(502).json({ error: "AI 변환 실패", detail: String(j?.error?.message || j?.error?.type || r.status).slice(0,200) }); }
     const m = j?.choices?.[0]?.message || {};
     let out = m.images?.[0]?.image_url?.url || m.images?.[0]?.url;
     if (!out && Array.isArray(m.content)) { const p = m.content.find(c => c.type === "image_url" || c.image_url); out = p?.image_url?.url; }

@@ -777,7 +777,7 @@ async function meRun(){
   const msgs=["작가의 붓을 고르는 중…",`${name}의 무늬를 관찰하는 중…`,"단순화한 눈을 그리는 중…","물결 문양을 채색하는 중…","캔버스 여백을 다듬는 중…"];let mi=0;
   res.innerHTML=`<div class="ld"><div class="spin"></div><span id="meMsg">${msgs[0]}</span></div>`;const tm=setInterval(()=>{mi=(mi+1)%msgs.length;const e=$("#meMsg");if(e)e.textContent=msgs[mi]},4000);
   try{const r=await fetch("/api/transform",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(meData?{image:meData,motif}:{imageUrl:meUrl,motif})});
-    const j=await r.json();if(!r.ok||!j.image)throw new Error(j.error||"실패");
+    const j=await r.json();if(!r.ok||!j.image)throw new Error((j.error||"실패")+(j.detail?" · "+j.detail:""));
     res.innerHTML=`<img src="${j.image}" alt="내 인어 그림">`;$("#meDown").href=j.image;$("#meActs").style.display="flex";
   }catch(e){res.innerHTML=`<div class="ld"><div style="font-size:36px">🌊</div>${esc(e.message)}<br><small>잠시 후 다시 시도해 주세요</small></div>`}
   clearInterval(tm);$("#meGo").disabled=false}

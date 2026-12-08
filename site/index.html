@@ -242,6 +242,21 @@ footer .in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .payres{position:fixed;inset:0;z-index:110;background:rgba(8,22,30,.7);display:none;align-items:center;justify-content:center;padding:20px}.payres.on{display:flex}
 .payres .box{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:30px;text-align:center}
 .payres h3{font-family:var(--serif);font-size:24px;margin:8px 0}
+.me{background:linear-gradient(180deg,var(--sand),#fff)}
+.me .g{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start}
+.drop{border:2px dashed #cdbfa8;border-radius:var(--r);background:#fff;aspect-ratio:1;display:grid;place-items:center;text-align:center;cursor:pointer;position:relative;overflow:hidden}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop.dragover{border-color:var(--coral);background:#fff3ef}
+.motifs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.motifs label{cursor:pointer;border-radius:10px;overflow:hidden;border:2px solid transparent;position:relative}
+.motifs img{aspect-ratio:1;object-fit:cover}.motifs span{position:absolute;bottom:0;left:0;right:0;background:rgba(13,42,58,.75);color:#fff;font-size:11px;padding:3px 4px;text-align:center}
+.motifs input{display:none}.motifs label:has(input:checked){border-color:var(--coral)}
+.result{aspect-ratio:1;border-radius:var(--r);background:#0d2a3a;display:grid;place-items:center;color:#cfe;overflow:hidden;position:relative;box-shadow:0 30px 60px rgba(13,42,58,.18)}
+.result img{width:100%;height:100%;object-fit:cover}
+.result .ld{display:grid;gap:12px;place-items:center;font-size:15px}
+.spin{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:var(--sun);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.compare{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+@media(max-width:860px){.me .g{grid-template-columns:1fr}.motifs{grid-template-columns:repeat(4,1fr)}}
 </style>
 <script src="https://cdn.portone.io/v2/browser-sdk.js" async></script>
 </head>
@@ -251,7 +266,7 @@ footer .in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   <div class="wrap in">
     <a href="#top" class="logo"><span class="seal">기성</span>이기성 <span style="font-family:Fraunces;font-style:italic;font-weight:400;opacity:.7;font-size:15px">Mermaid Art</span></a>
     <nav class="menu">
-      <a href="#artist">작가</a><a href="#gallery">작품</a><a href="#living">살아있는 인어</a><a href="#exhibitions">전시</a><a href="#shop">숍</a><a href="#class">클래스</a><a href="#contact">문의</a>
+      <a href="#artist">작가</a><a href="#gallery">작품</a><a href="#living">살아있는 인어</a><a href="#me">나도 인어</a><a href="#exhibitions">전시</a><a href="#shop">숍</a><a href="#class">클래스</a><a href="#contact">문의</a>
     </nav>
     <button class="cartbtn" onclick="openCart()" aria-label="장바구니">장바구니 <b id="cartCount">0</b></button>
   </div>
@@ -343,6 +358,33 @@ footer .in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   </div>
 </section>
 
+
+<section class="me" id="me">
+  <div class="wrap">
+    <div class="eyebrow">Become a Mermaid</div>
+    <h2 class="t">내 사진이 이기성 작가의 인어 그림으로</h2>
+    <p class="lead">사진 한 장을 올리고 좋아하는 바다 물고기를 고르면, 작가의 화풍(단순화한 눈 · 평면 아크릴 색 · 물결 문양)으로 나만의 인어 초상이 그려집니다. 약 20~40초 걸려요.</p>
+    <div class="g" style="margin-top:30px">
+      <div>
+        <label class="drop" id="drop"><input type="file" id="meFile" accept="image/*" hidden>
+          <div id="dropTxt"><div style="font-size:38px">📷</div><b>사진 올리기</b><br><small style="color:var(--mute)">얼굴이 잘 보이는 정면 사진 · jpg/png</small></div></label>
+        <div style="font-size:14px;margin-top:16px;font-weight:600">어떤 물고기 인어가 될까요?</div>
+        <div class="motifs" id="motifs"></div>
+        <label class="agree" style="display:flex;gap:8px;font-size:13px;color:var(--mute);align-items:flex-start"><input type="checkbox" id="meAgree" style="margin-top:3px"> 사진은 그림 변환에만 쓰이고 서버에 저장되지 않습니다. 본인 또는 동의받은 사진만 올려 주세요.</label>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn coral" id="meGo">인어로 그려주세요 ✦</button><button class="btn ghost" style="color:var(--ink)" id="meSample">샘플 사진으로 해보기</button></div>
+      </div>
+      <div>
+        <div class="result" id="meRes"><div class="ld"><div style="font-size:44px">🧜‍♀️</div>여기에 나만의 인어 그림이 나타나요</div></div>
+        <div class="compare" id="meActs" style="display:none">
+          <a class="btn dark sm" id="meDown" download="my-mermaid-leekisung.png">이미지 저장</a>
+          <button class="btn coral sm" onclick="presetAsk('기타');document.querySelector('#askForm [name=message]').value='[내 인어 그림] 이 그림을 프린트/액자/굿즈로 만들고 싶어요.';location.hash='contact'">프린트·굿즈로 만들기 문의</button>
+          <button class="btn ghost sm" style="color:var(--ink)" onclick="meRun()">다시 그리기</button>
+        </div>
+        <p style="font-size:12px;color:var(--mute);margin-top:10px">AI가 작가의 원화를 참고해 그린 체험용 이미지이며, 작가의 원화 작품은 아닙니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
 <section id="exhibitions">
   <div class="wrap">
     <div class="eyebrow">Exhibitions</div>
@@ -715,6 +757,30 @@ function finishLive(add){
   setTimeout(()=>{fl.remove();CART[L.p.id]=(CART[L.p.id]||0)+1;saveCart();const b=$(".cartbtn");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump");toast(`‘${L.w.title_ko}’ 프린트를 장바구니에 담았어요`)},880);
 }
 document.addEventListener("keydown",e=>{if(LV&&e.key==="Escape")finishLive(false)});
+
+/* ===== 내 사진 → 작가 화풍 인어 ===== */
+const MOTIFS=[["w30","레드 허니 담셀"],["w14","피그미 해마"],["w10","블루 탱"],["w34","정원장어"],["w24","엠퍼러 엔젤"],["w09","리본 일"],["w07","복어"],["w01","핑크 머메이드"]];
+const SAMPLE="https://d8j0ntlcm91z4.cloudfront.net/user_3HIffWpq3GSMBxHpmZpjIn8lEj6/hf_20261208_083548_487e2021-656e-4af2-bd67-a8b3bb78e7e9.png";
+let meData=null,meUrl=null;
+$("#motifs").innerHTML=MOTIFS.map(([k,n],i)=>`<label><input type="radio" name="motif" value="${k}" ${i===0?"checked":""}><img src="${IMG}t/${k}.jpg" alt="${n}" loading="lazy"><span>${n}</span></label>`).join("");
+function setPreview(src){$("#drop").querySelectorAll("img").forEach(x=>x.remove());const im=document.createElement("img");im.src=src;$("#drop").appendChild(im);$("#dropTxt").style.display="none"}
+function loadFile(f){if(!f||!/^image\//.test(f.type))return toast("이미지 파일을 올려 주세요");const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),m=1024,k=Math.min(1,m/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);meData=c.toDataURL("image/jpeg",.88);meUrl=null;setPreview(meData)};im.src=fr.result};fr.readAsDataURL(f)}
+$("#meFile").onchange=e=>loadFile(e.target.files[0]);
+const dp=$("#drop");["dragover","dragenter"].forEach(t=>dp.addEventListener(t,e=>{e.preventDefault();dp.classList.add("dragover")}));["dragleave","drop"].forEach(t=>dp.addEventListener(t,e=>{e.preventDefault();dp.classList.remove("dragover")}));dp.addEventListener("drop",e=>loadFile(e.dataTransfer.files[0]));
+$("#meSample").onclick=()=>{meData=null;meUrl=SAMPLE;setPreview(SAMPLE);$("#meAgree").checked=true;meRun()};
+$("#meGo").onclick=()=>meRun();
+async function meRun(){
+  if(!meData&&!meUrl)return toast("먼저 사진을 올려 주세요");
+  if(!$("#meAgree").checked)return toast("사진 이용 안내에 동의해 주세요");
+  const motif=document.querySelector("input[name=motif]:checked").value,name=MOTIFS.find(m=>m[0]===motif)[1];
+  const res=$("#meRes");$("#meActs").style.display="none";$("#meGo").disabled=true;
+  const msgs=["작가의 붓을 고르는 중…",`${name}의 무늬를 관찰하는 중…`,"단순화한 눈을 그리는 중…","물결 문양을 채색하는 중…","캔버스 여백을 다듬는 중…"];let mi=0;
+  res.innerHTML=`<div class="ld"><div class="spin"></div><span id="meMsg">${msgs[0]}</span></div>`;const tm=setInterval(()=>{mi=(mi+1)%msgs.length;const e=$("#meMsg");if(e)e.textContent=msgs[mi]},4000);
+  try{const r=await fetch("/api/transform",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(meData?{image:meData,motif}:{imageUrl:meUrl,motif})});
+    const j=await r.json();if(!r.ok||!j.image)throw new Error(j.error||"실패");
+    res.innerHTML=`<img src="${j.image}" alt="내 인어 그림">`;$("#meDown").href=j.image;$("#meActs").style.display="flex";
+  }catch(e){res.innerHTML=`<div class="ld"><div style="font-size:36px">🌊</div>${esc(e.message)}<br><small>잠시 후 다시 시도해 주세요</small></div>`}
+  clearInterval(tm);$("#meGo").disabled=false}
 
 const nav=$("#nav");addEventListener("scroll",()=>nav.classList.toggle("solid",scrollY>60),{passive:true});
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.12});

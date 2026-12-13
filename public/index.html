@@ -183,6 +183,7 @@ function connectWS(){
       var _sd=msg.data;if(_sd&&_sd.dateFrom&&(_sd.grandTotal||_sd.grand_total)){var _gt=_sd.grandTotal||_sd.grand_total;if(!S.monthlyData)S.monthlyData={};S.monthlyData[_sd.dateFrom]={sales:_gt.total_sales||0,qty:_gt.qty||0};}
       toast('📊 매출 업데이트: ₩'+((_sd.grand_total||{}).total_sales||0).toLocaleString(),'success');if(tab==='pos'||tab==='settings')render();if(tab==='daily'&&!_autoAnalysisRunning&&!_oneClickRunning){render();autoDailyAnalysis();}}
     if(msg.type==='timeSalesData'){S.timeSalesData=msg.data;toast('⏰ 시간대별 매출: '+((msg.data.hourly||[]).length)+'개 시간대, ₩'+((msg.data.grand_total||{}).total_sales||0).toLocaleString(),'success');if(tab==='pos'||tab==='posTime')render()}
+    if(msg.type==='receiptData'){_rcptCrawling=false;S.receiptData=msg.data;if(msg.data&&msg.data.error)toast('❌ '+msg.data.error,'error');else toast('🧾 영수증 '+((msg.data.receipts||[]).length)+'건 수신','success');if(tab==='receipts')render()}
     if(msg.type==='monthlyProgress'){
       var mp=msg.data;if(!S.monthlyData)S.monthlyData={};
       if(mp.date&&mp.sales!==undefined){S.monthlyData[mp.date]={sales:mp.sales||0,qty:mp.qty||0,items:mp.items||[]};}
@@ -230,7 +231,7 @@ function render(){
   var avail=S.tickets.filter(isU).length;
   var todayExpCnt=(S.expBookings||[]).filter(function(b){return b.date===new Date().toISOString().split('T')[0]}).length;
   var todayRenCnt=(S.rentalBookings||[]).filter(function(b){return b.date===new Date().toISOString().split('T')[0]}).length;
-  var TABS=[{id:'scan',l:'📷 스캔',n:avail},{id:'issue',l:'🎫 발권'},{id:'experience',l:'🎯 체험',n:todayExpCnt},{id:'rental',l:'🏕️ 대여',n:todayRenCnt},{id:'tickets',l:'📋 티켓',n:S.tickets.length},{id:'useLog',l:'📊 사용이력',n:(S.useHistory||[]).length},{id:'pos',l:'₩ 매출'},{id:'posTime',l:'⏰ 시간대'},{id:'daily',l:'📋 마감일지'},{id:'msg',l:'📱 메시지'},{id:'crawl',l:'🔄 크롤링'},{id:'ai',l:'🤖 AI진단',n:S.aiAlerts||0},{id:'add',l:'➕ 수동'},{id:'settings',l:'🔗 설정'},{id:'logs',l:'📋 로그'}];
+  var TABS=[{id:'scan',l:'📷 스캔',n:avail},{id:'issue',l:'🎫 발권'},{id:'experience',l:'🎯 체험',n:todayExpCnt},{id:'rental',l:'🏕️ 대여',n:todayRenCnt},{id:'tickets',l:'📋 티켓',n:S.tickets.length},{id:'useLog',l:'📊 사용이력',n:(S.useHistory||[]).length},{id:'pos',l:'₩ 매출'},{id:'posTime',l:'⏰ 시간대'},{id:'receipts',l:'🧾 영수증',n:((S.receiptData||{}).receipts||[]).length||undefined},{id:'daily',l:'📋 마감일지'},{id:'msg',l:'📱 메시지'},{id:'crawl',l:'🔄 크롤링'},{id:'ai',l:'🤖 AI진단',n:S.aiAlerts||0},{id:'add',l:'➕ 수동'},{id:'settings',l:'🔗 설정'},{id:'logs',l:'📋 로그'}];
   $('tabBar').innerHTML=TABS.map(function(t){return '<button onclick="switchTab(\''+t.id+'\')" style="padding:6px 10px;border-radius:5px;border:none;background:'+(tab===t.id?'rgba(16,185,129,.12)':'transparent')+';color:'+(tab===t.id?'#10b981':'#555')+';cursor:pointer;font-size:11px;font-weight:'+(tab===t.id?700:500)+';white-space:nowrap;font-family:inherit;display:flex;align-items:center;gap:3px">'+t.l+(t.n>0?'<span style="background:'+(tab===t.id?'#10b981':'#333')+';color:'+(tab===t.id?'#fff':'#888')+';font-size:8px;font-weight:700;padding:1px 4px;border-radius:8px;min-width:14px;text-align:center">'+t.n+'</span>':'')+'</button>'}).join('');
   var el=$('content');
   dbg('tabBar set, content el='+(el?'OK':'NULL'));
@@ -243,6 +244,7 @@ function render(){
   else if(tab==='useLog')html=renderUseLog();
   else if(tab==='pos')html=renderPos();
   else if(tab==='posTime')html=renderPosTime();
+  else if(tab==='receipts')html=renderReceipts();
   else if(tab==='daily')html=renderDailyReport();
   else if(tab==='msg')html=renderMsg();
   else if(tab==='crawl')html=renderCrawl();
@@ -764,6 +766,7 @@ function renderPos(){
     +'<div style="display:flex;gap:6px;align-items:center">'
     +'<button class="btn" onclick="crawlTimeSales()" style="padding:6px 12px;background:#FF6B3520;color:#FF6B35;font-size:11px;border-radius:6px">⏰ 시간대별 크롤링</button>'
     +'<button class="btn" onclick="crawlSales()" style="padding:6px 12px;background:#FF6B3520;color:#FF6B35;font-size:11px;border-radius:6px">📊 상품별 크롤링</button>'
+    +'<button class="btn" onclick="switchTab(\'receipts\')" style="padding:6px 12px;background:#FF6B3520;color:#FF6B35;font-size:11px;border-radius:6px">🧾 영수증 리스트</button>'
     +'<button class="btn" onclick="generateDailyExcel()" style="padding:6px 12px;background:#10b98120;color:#10b981;font-size:11px;border-radius:6px">📥 일일마감 엑셀</button>'
     +'</div></div>';
   
@@ -4798,6 +4801,65 @@ async function runPosCompare(sendKakao){toast('📊 POS↔티켓 대조 시작..
 async function saveKakaoConfig(enabled,room){var d={};if(enabled!==null)d.enabled=enabled;if(room!==null)d.room=room;await fetch('/api/kakao/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});toast('💬 카카오톡 설정 저장','success')}
 async function testKakao(){toast('📱 카카오톡 테스트 전송 중...','info');var r=await fetch('/api/kakao/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'🧪 잠사박물관 시스템 카카오톡 연결 테스트\n'+new Date().toLocaleString('ko')})}).then(function(r){return r.json()});toast(r.ok?'✅ 카카오톡 전송 성공':'❌ 카카오톡 전송 실패',r.ok?'success':'error')}
 async function sendCustomKakao(){var msg=prompt('카카오톡으로 보낼 메시지:');if(!msg)return;var r=await fetch('/api/kakao/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})}).then(function(r){return r.json()});toast(r.ok?'✅ 전송 완료':'❌ 전송 실패',r.ok?'success':'error')}
+// ═══ 🧾 영수증 리스트 (OKPOS) ═══
+function _rE(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+var _rcptQ='',_rcptCrawling=false;
+function renderReceipts(){
+  var rd=S.receiptData||{};var list=rd.receipts||[];var sm=rd.summary||{};
+  var today=new Date().toISOString().split('T')[0];
+  var q=_rcptQ.trim().toLowerCase();
+  var shown=q?list.filter(function(r){return JSON.stringify(r.raw).toLowerCase().indexOf(q)>=0}):list;
+  var cols=(rd.columns||[]).filter(function(c){return !/^(sseq|no|col0|status)$/i.test(c)});
+  var h='<div style="animation:fadeIn .3s">';
+  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:6px">'
+    +'<div><h2 style="font-size:15px;font-weight:700;color:#fff">🧾 OKPOS 영수증 리스트</h2>'
+    +'<span style="font-size:9px;color:#666">'+(rd.crawled_at?fD(rd.crawled_at)+' · '+_rE(rd.dateFrom)+(rd.dateTo&&rd.dateTo!==rd.dateFrom?' ~ '+_rE(rd.dateTo):'')+(rd.menu?' · "'+_rE(rd.menu)+'" 메뉴':''):'미크롤링')+'</span></div>'
+    +'<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'
+    +'<input type="date" id="rcptFrom" value="'+_rE(rd.dateFrom||today)+'" style="width:130px;padding:5px;background:#1a1a2e;color:#fff;border:1px solid #333;border-radius:6px;font-size:11px">'
+    +'<span style="color:#666">~</span>'
+    +'<input type="date" id="rcptTo" value="'+_rE(rd.dateTo||rd.dateFrom||today)+'" style="width:130px;padding:5px;background:#1a1a2e;color:#fff;border:1px solid #333;border-radius:6px;font-size:11px">'
+    +'<button class="btn" onclick="crawlReceipts()" '+(_rcptCrawling?'disabled':'')+' style="padding:6px 12px;background:linear-gradient(135deg,#FF6B35,#f97316);color:#fff;font-size:11px;border-radius:6px;font-weight:700">'+(_rcptCrawling?'⏳ 가져오는 중...':'🧾 영수증 가져오기')+'</button>'
+    +'<button class="btn" onclick="exportReceipts()" style="padding:6px 12px;background:#10b98120;color:#10b981;font-size:11px;border-radius:6px">📥 CSV</button>'
+    +'</div></div>';
+  if(rd.error)h+='<div style="padding:10px;background:rgba(239,68,68,.08);border-radius:8px;color:#ef4444;font-size:12px;margin-bottom:10px">❌ '+_rE(rd.error)+'</div>';
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px">';
+  [['영수증 수',(sm.count||0).toLocaleString()+'건','#fff'],['총매출','₩'+(sm.total||0).toLocaleString(),'#FF6B35'],['할인','₩'+(sm.discount||0).toLocaleString(),'#f59e0b'],['실매출','₩'+(sm.net||0).toLocaleString(),'#10b981']].forEach(function(c){
+    h+='<div style="background:#1a1a2e;border-radius:10px;padding:10px"><div style="font-size:10px;color:#888">'+c[0]+'</div><div style="font-size:16px;font-weight:800;color:'+c[2]+'">'+c[1]+'</div></div>'});
+  h+='</div>';
+  h+='<input id="rcptSearch" placeholder="🔍 영수증번호·상품·금액 검색" value="'+_rE(_rcptQ)+'" oninput="_rcptQ=this.value;clearTimeout(window._rcptT);window._rcptT=setTimeout(function(){render();var e=$(\'rcptSearch\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},300)" style="width:100%;padding:8px;background:#1a1a2e;color:#fff;border:1px solid #333;border-radius:8px;font-size:12px;margin-bottom:8px;box-sizing:border-box">';
+  if(!list.length){
+    h+='<div style="padding:40px;text-align:center;color:#666;font-size:12px">'+(_rcptCrawling?'⏳ OKPOS에서 영수증 리스트를 가져오는 중...':'날짜를 고르고 "🧾 영수증 가져오기"를 누르세요.<br><span style="font-size:10px">OKPOS 영업정보시스템 매출현황의 영수증별 메뉴를 조회합니다 (로컬PC 서버 필요)</span>')+'</div>';
+  }else{
+    h+='<div style="font-size:10px;color:#888;margin-bottom:4px">'+shown.length+' / '+list.length+'건</div>';
+    h+='<div style="overflow:auto;max-height:65vh;border-radius:8px;border:1px solid #252540"><table style="width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap"><thead><tr>';
+    cols.forEach(function(c){h+='<th style="position:sticky;top:0;background:#252540;color:#aaa;padding:6px 8px;text-align:left;font-weight:600">'+_rE(c)+'</th>'});
+    h+='</tr></thead><tbody>';
+    shown.slice(0,1000).forEach(function(r,i){
+      var neg=r.net<0||/반품|취소/.test(r.status||'');
+      h+='<tr style="background:'+(i%2?'#16162a':'#1a1a2e')+(neg?';color:#ef4444':';color:#ddd')+'">';
+      cols.forEach(function(c){var v=r.raw[c];v=v==null?'':v;var isNum=/^-?[\d,]+$/.test(v)&&v.length>3;h+='<td style="padding:5px 8px;'+(isNum?'text-align:right':'')+'">'+_rE(v)+'</td>'});
+      h+='</tr>'});
+    h+='</tbody></table></div>';
+    if(shown.length>1000)h+='<div style="font-size:10px;color:#888;margin-top:4px">화면에는 1,000건까지만 표시 — 전체는 CSV로 받으세요</div>';
+  }
+  return h+'</div>';
+}
+async function crawlReceipts(){
+  var df=($('rcptFrom')||{}).value||new Date().toISOString().split('T')[0];var dt=($('rcptTo')||{}).value||df;
+  if(dt<df){toast('종료일이 시작일보다 빠릅니다','warning');return}
+  toast('🧾 OKPOS 영수증 리스트 크롤링: '+df+(df!==dt?' ~ '+dt:''),'info');
+  try{var r=await fetch('/api/sales/receipt-crawl',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dateFrom:df,dateTo:dt})});var j=await r.json();
+    if(!j.ok){toast('❌ '+(j.error||'실패'),'error');return}
+    _rcptCrawling=true;S.receiptData=Object.assign({},S.receiptData||{},{dateFrom:df,dateTo:dt,error:null});render();
+  }catch(e){toast('❌ '+e.message,'error')}
+}
+function exportReceipts(){
+  var rd=S.receiptData||{};var list=rd.receipts||[];if(!list.length){toast('다운로드할 영수증이 없습니다','info');return}
+  var cols=rd.columns||[];var rows=[cols].concat(list.map(function(r){return cols.map(function(c){return r.raw[c]==null?'':r.raw[c]})}));
+  var csv='﻿'+rows.map(function(r){return r.map(function(c){var s=String(c);if(/[",\n]/.test(s))s='"'+s.replace(/"/g,'""')+'"';return s}).join(',')}).join('\n');
+  var url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));var a=document.createElement('a');a.href=url;a.download='OKPOS_영수증_'+(rd.dateFrom||'')+(rd.dateTo&&rd.dateTo!==rd.dateFrom?'_'+rd.dateTo:'')+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);toast('📥 영수증 '+list.length+'건 다운로드','success');
+}
+
 async function crawlSales(df,dt){df=df||($('dailyDateFrom')||{}).value||new Date().toISOString().split('T')[0];dt=dt||($('dailyDateTo')||{}).value||df;toast('📊 OKPOS 매출 크롤링: '+df+(df!==dt?' ~ '+dt:''),'info');await fetch('/api/sales/crawl',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dateFrom:df,dateTo:dt})})}
 async function crawlTimeSales(df,dt){df=df||($('dailyDateFrom')||{}).value||new Date().toISOString().split('T')[0];dt=dt||($('dailyDateTo')||{}).value||df;toast('⏰ OKPOS 시간대별 매출 크롤링: '+df+(df!==dt?' ~ '+dt:''),'info');await fetch('/api/sales/time-crawl',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dateFrom:df,dateTo:dt})})}
 async function generateDailyExcel(){

@@ -361,6 +361,7 @@ function _sendStateNow() {
     lastPosCompare: STATE.lastPosCompare || null,
     salesData: STATE.salesData || null,
     timeSalesData: STATE.timeSalesData || null,
+    receiptData: STATE.receiptData || null,
     lastSalesCrawl: STATE.lastSalesCrawl || null,
     reviews: STATE.reviews || [],
   }});
@@ -6776,6 +6777,111 @@ async function okposTimeSalesCrawl(dateFrom, dateTo, _retry) {
   return STATE.timeSalesData || null;
 }
 
+// ═══ OKPOS 영수증 리스트 크롤링 ═══
+// 매출현황 > 영수증별(영수증 내역) 메뉴에서 영수증 단위 목록을 가져온다.
+// OKPOS 메뉴명이 매장/버전마다 조금씩 달라 후보 이름을 순서대로 시도한다.
+var OKPOS_RECEIPT_MENUS = ['영수증별매출현황', '영수증별 매출현황', '영수증별', '영수증내역', '영수증조회', '영수증'];
+
+function _rcptNum(v) { return parseInt(String(v == null ? '' : v).replace(/[,\s원₩]/g, '')) || 0; }
+
+function normalizeReceiptRows(rows) {
+  var receipts = [];
+  var columns = [];
+  rows.forEach(function(r) {
+    var keys = Object.keys(r);
+    var vals = keys.map(function(k) { return String(r[k] == null ? '' : r[k]).trim(); });
+    // 소계/합계 행 제외
+    if (vals.some(function(v) { return /^(소\s*계|합\s*계|총\s*계)$/.test(v); })) return;
+    if (vals.filter(function(v) { return v !== ''; }).length < 2) return;
+
+    var o = { receiptNo: '', date: '', time: '', pos: '', total: 0, discount: 0, net: 0, payment: '', status: '', raw: {} };
+    keys.forEach(function(k, i) {
+      var v = vals[i];
+      if (v === '') return;
+      o.raw[k] = v;
+      if (columns.indexOf(k) < 0) columns.push(k);
+      var kl = k.toLowerCase();
+      if (!o.receiptNo && /bill_no|rcp_no|rcpt|receipt|영수증/.test(kl)) o.receiptNo = v;
+      else if (!o.date && /sale_date|sale_dt|판매일|영업일|매출일|일자/.test(kl)) o.date = v;
+      else if (!o.time && /sale_time|ins_dt|time|시간|시각/.test(kl)) o.time = v;
+      else if (!o.pos && /pos_no|pos_nm|포스/.test(kl)) o.pos = v;
+      else if (/dcm_sale_amt|실매출|결제금액|받은금액|rcv_amt|net/.test(kl)) o.net = _rcptNum(v);
+      else if (/tot_dc|dc_amt|할인/.test(kl)) o.discount += _rcptNum(v);
+      else if (/tot_sale_amt|총매출|판매금액|매출금액|sale_amt|합계금액/.test(kl)) o.total = o.total || _rcptNum(v);
+      else if (!o.payment && /pay|결제수단|결제구분|카드사/.test(kl)) o.payment = v;
+      else if (!o.status && /sale_yn|sale_fg|반품|취소|구분|상태/.test(kl)) o.status = v;
+    });
+    if (!o.net) o.net = o.total - o.discount;
+    if (!o.total) o.total = o.net + o.discount;
+    receipts.push(o);
+  });
+  return { receipts: receipts, columns: columns };
+}
+
+async function okposReceiptCrawl(dateFrom, dateTo, _retry) {
+  var today = new Date().toISOString().split('T')[0];
+  dateFrom = dateFrom || today;
+  dateTo = dateTo || dateFrom;
+  log('okpos', '🧾 영수증 리스트 크롤링: ' + dateFrom + ' ~ ' + dateTo);
+
+  var c = STATE.config.okpos;
+  if (!c.id || !c.pw) { log('okpos', 'OKPOS ID/PW 미설정', 'warning'); return null; }
+
+  try {
+    if (!STATE.sessions.okpos) {
+      var loginOk = await okposLogin();
+      if (!loginOk) { log('okpos', '로그인 실패', 'error'); return null; }
+    }
+    var page = STATE.pages.okpos;
+    if (!page) { STATE.sessions.okpos = false; return null; }
+    try { await page.title(); } catch(tf) {
+      STATE.sessions.okpos = false;
+      if (_retry) return null;
+      return await okposReceiptCrawl(dateFrom, dateTo, true);
+    }
+
+    var result = null, usedMenu = '';
+    for (var mi = 0; mi < OKPOS_RECEIPT_MENUS.length; mi++) {
+      result = await okposNavigateAndQuery(page, OKPOS_RECEIPT_MENUS[mi], dateFrom, dateTo);
+      if (result && result.ok) { usedMenu = OKPOS_RECEIPT_MENUS[mi]; break; }
+    }
+    if (!result || !result.ok) {
+      log('okpos', '  영수증 메뉴/데이터 추출 실패', 'warning');
+      if (!_retry) { STATE.sessions.okpos = false; return await okposReceiptCrawl(dateFrom, dateTo, true); }
+      return null;
+    }
+
+    var rows = [];
+    if (result.isJSON) { try { rows = JSON.parse(result.data); } catch(e) { rows = []; } }
+    else rows = parseSheetResponse(result.data);
+    if (rows.length > 0) log('okpos', '  영수증 컬럼: ' + Object.keys(rows[0]).slice(0, 15).join(', '));
+
+    var norm = normalizeReceiptRows(rows);
+    var receipts = norm.receipts;
+    var data = {
+      dateFrom: dateFrom, dateTo: dateTo, menu: usedMenu, method: result.method,
+      columns: norm.columns, receipts: receipts,
+      summary: {
+        count: receipts.length,
+        total: receipts.reduce(function(a, r) { return a + r.total; }, 0),
+        discount: receipts.reduce(function(a, r) { return a + r.discount; }, 0),
+        net: receipts.reduce(function(a, r) { return a + r.net; }, 0),
+      },
+      crawled_at: new Date().toISOString(),
+    };
+    log('okpos', '  ✅ 영수증: ' + receipts.length + '건, ₩' + data.summary.net.toLocaleString() + ' ("' + usedMenu + '" 메뉴)', 'success');
+
+    STATE.receiptData = data;
+    STATE.sessions.okpos = true;
+    broadcast({ type: 'receiptData', data: data });
+    return data;
+  } catch(e) {
+    log('okpos', '영수증 크롤링 오류: ' + e.message, 'error');
+    STATE.sessions.okpos = false;
+    return null;
+  }
+}
+
 // ═══ 일일 마감 엑셀 생성 (POS 데이터 → 템플릿 매핑) ═══
 async function generateDailyExcel(dateStr, clientItems, tableData) {
   var fs = require('fs');
@@ -9674,6 +9780,34 @@ app.post('/api/sales/crawl', async function(req, res) {
     await okposSalesCrawl(df, dt);
   } catch(e) {
     res.json({ ok: false, error: e.message });
+  }
+});
+
+// ═══ 영수증 리스트 API ═══
+app.get('/api/sales/receipts', function(req, res) {
+  res.json({ ok: true, data: STATE.receiptData || null });
+});
+
+app.post('/api/sales/receipt-crawl', async function(req, res) {
+  try {
+    var body = req.body || {};
+    var df = body.dateFrom || new Date().toISOString().split('T')[0];
+    var dt = body.dateTo || df;
+    if (!puppeteer) { return res.json({ ok: false, error: 'Puppeteer 없음 — OKPOS 크롤링은 로컬PC에서만 가능' }); }
+    if (!STATE.config.okpos.id) { return res.json({ ok: false, error: 'OKPOS ID 미설정 → 설정 탭' }); }
+    if (STATE._receiptCrawling) { return res.json({ ok: false, error: '영수증 크롤링 진행 중' }); }
+    if (!STATE.sessions.okpos) {
+      var loginOk = await okposLogin();
+      if (!loginOk) { return res.json({ ok: false, error: 'OKPOS 로그인 실패 — 로그 탭 확인' }); }
+    }
+    res.json({ ok: true, msg: '영수증 크롤링 시작' });
+    STATE._receiptCrawling = true;
+    var r = await okposReceiptCrawl(df, dt);
+    STATE._receiptCrawling = false;
+    if (!r) broadcast({ type: 'receiptData', data: { error: '영수증 리스트를 가져오지 못했습니다 (로그 탭 확인)', dateFrom: df, dateTo: dt } });
+  } catch(e) {
+    STATE._receiptCrawling = false;
+    if (!res.headersSent) res.json({ ok: false, error: e.message });
   }
 });
 

@@ -1044,7 +1044,7 @@ footer .links a{text-decoration:none}
 .fgrid button>span{font-size:max(12px,1em)}
 @media (max-width:760px){
  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
- .mbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(251,247,236,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+ .mbar{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(251,247,236,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
  .mbar a,.mbar button{display:grid;justify-items:center;gap:1px;font:inherit;font-size:11.5px;color:var(--plum);text-decoration:none;background:none;border:0;padding:4px 0;cursor:pointer}
  .mbar i{font-style:normal;font-size:20px;line-height:1.1}
  .mbar a.hl{background:var(--plum);color:#fff;border-radius:12px;margin:0 4px}
@@ -1098,6 +1098,7 @@ footer .links a{text-decoration:none}
 .newexp .dgc::after{top:28px!important;right:28px!important;bottom:auto!important;left:auto!important;background:rgba(255,255,255,.94)!important;z-index:2}
 .admpop{position:fixed;inset:0;z-index:96;background:rgba(20,12,16,.55);display:grid;place-items:center;padding:16px}
 .admpop .apb{max-height:calc(100dvh - 32px);overflow:auto;background:#fbf6ee;border-radius:20px;padding:22px 22px 14px;width:min(420px,100%);text-align:center;box-shadow:0 20px 50px -10px rgba(0,0,0,.4)}
+.askqr{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border:1.5px solid #d9c6d0;border-radius:14px;background:#fff;color:#3a1f31;text-decoration:none;text-align:left}.askqr img,.admpop .askqr img{width:84px;height:84px;flex:none;border-radius:6px}.askqr b{display:block;font-size:15.5px}.askqr small{display:block;font-size:12.5px;line-height:1.45;color:#6f5f66;margin-top:2px}
 .admpop img{height:70px}.admpop h3{margin:8px 0;color:var(--plum)}.admpop p{white-space:pre-wrap;margin:0 0 14px}
 .admpop .apf{display:flex;justify-content:space-between;margin-top:12px}.admpop .apf button{border:0;background:none;color:#7a6a70;cursor:pointer;font:inherit;font-size:13px}
 footer .sns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;width:100%}footer .sns a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;text-decoration:none;color:var(--plum);background:#fff}.util .admlink{background:rgba(255,255,255,.14);border-radius:999px;padding:2px 10px!important;font-weight:700}footer .admlink{border:1px solid currentColor;border-radius:999px;padding:3px 12px;font-weight:700}
@@ -1236,7 +1237,7 @@ p{letter-spacing:-.012em}
 
 <div class="util" role="navigation" aria-label="빠른 메뉴">
   <div class="wrap">
-    <a href="#learn">잠사 체험학습</a><a href="#learn-visit">방문형 체험학습</a><a href="#shop">DIY 체험키트 쇼핑몰</a><a href="#group">단체문의</a><a href="#quote">견적서 만들기</a>
+    <a href="#learn">잠사 체험학습</a><a href="#learn-visit">방문형 체험학습</a><a href="#shop">DIY 체험키트 쇼핑몰</a><a href="#group">단체문의</a><a href="#quote">견적서 만들기</a><a href="https://jamsa-season-pass.vercel.app/q?f=jamsa" target="_blank" rel="noopener">💬 24시간 문의</a>
     <span class="sp"></span>
     <a href="https://la2fdoci.com/jamsahome/product/productList.do" target="_blank" rel="noopener">예매하기 ↗</a>
     <a href="https://jamsamuseum.co.kr/login?back_url=L3Nob3BfbXlwYWdl&type=mypage" target="_blank" rel="noopener">마이페이지 ↗</a>
@@ -1388,6 +1389,7 @@ p{letter-spacing:-.012em}
         <h3>예약 및 문의</h3>
         <div class="big">043-235-1267</div>
         <p style="font-size:13.5px;color:var(--muted)">단체 예약 문의 010-6256-2969</p>
+        <a class="askqr" href="https://jamsa-season-pass.vercel.app/q?f=jamsa" target="_blank" rel="noopener"><img src="img/win/ask-qr.png" alt="24시간 문의 QR코드" width="84" height="84" loading="lazy"><span><b>💬 24시간 문의 가능</b><small>QR을 찍거나 누르면 바로 남길 수 있어요. 답변은 화면과 문자로 알려드려요.</small></span></a>
       </div>
       <div class="box">
         <h3>일정 달력</h3>
@@ -2889,7 +2891,7 @@ const BL=id=>'media/'+id+'.mp4';
  const NMAP='https://map.naver.com/p/search/'+encodeURIComponent('한국잠사박물관');const KMAP='https://map.kakao.com/?q='+encodeURIComponent('한국잠사박물관');
  /* ① 휴대폰 하단 고정 바로가기 */
  const mb=document.createElement('nav');mb.className='mbar';mb.setAttribute('aria-label','빠른 실행');
- mb.innerHTML=`<a href="tel:0432351267"><i>📞</i>전화</a><a href="${RES}" target="_blank" rel="noopener" class="hl"><i>🎟</i>예매</a><a href="${NMAP}" target="_blank" rel="noopener"><i>📍</i>길찾기</a><a href="#group"><i>👥</i>단체</a><button type="button" id="mbVid"><i>🎬</i>영상</button>`;
+ mb.innerHTML=`<a href="tel:0432351267"><i>📞</i>전화</a><a href="${RES}" target="_blank" rel="noopener" class="hl"><i>🎟</i>예매</a><a href="${NMAP}" target="_blank" rel="noopener"><i>📍</i>길찾기</a><a href="https://jamsa-season-pass.vercel.app/q?f=jamsa" target="_blank" rel="noopener"><i>💬</i>24시 문의</a><a href="#group"><i>👥</i>단체</a><button type="button" id="mbVid"><i>🎬</i>영상</button>`;
  document.body.appendChild(mb);$('#mbVid').onclick=()=>window.openVP&&openVP('re');
  /* ② 맨 위로 */
  const tt=document.createElement('button');tt.type='button';tt.className='totop';tt.setAttribute('aria-label','맨 위로');tt.textContent='↑';tt.hidden=true;document.body.appendChild(tt);
@@ -2936,7 +2938,7 @@ const BL=id=>'media/'+id+'.mp4';
    <div class="uicard"><h3>🎟 입장권</h3>${PRICE.tickets.map(t=>`<div class="tk"><div><b>${t[0]}</b><small>${t[1]}</small></div><strong>${t[2]}</strong><p>${t[3]}</p></div>`).join('')}<a class="btn" href="${RES}" target="_blank" rel="noopener">입장권 예매하기 ↗</a></div>
    <div class="uicard"><h3>✋ 추가 체험 <small>입장권과 별도</small></h3><ul class="ex">${PRICE.extra.map(e=>`<li><span><b>${e[0]}</b><small>${e[1]}</small></span><strong>${e[2]}</strong></li>`).join('')}</ul></div>
    <div class="uicard"><h3>🕙 운영 시간</h3><dl class="hours"><dt>오전</dt><dd>10:00 – 12:00</dd><dt>오후</dt><dd>13:00 – 17:00</dd><dt>입장 마감</dt><dd>16:30</dd><dt>휴관일</dt><dd class="cl">매주 월요일</dd></dl>
-    <div class="ibtn"><a href="tel:0432351267">📞 043-235-1267</a><a href="#group">👥 단체 예약</a></div></div>
+    <div class="ibtn"><a href="tel:0432351267">📞 043-235-1267</a><a href="#group">👥 단체 예약</a><a href="https://jamsa-season-pass.vercel.app/q?f=jamsa" target="_blank" rel="noopener">💬 24시간 문의</a></div></div>
   </div><p class="uinote">※ ${PRICE.base}. ${PRICE.note}</p></div>`;
   const anchor=home.querySelector('.olbanner')||home.querySelector('section');anchor.after(sec)}
  /* ② 아래쪽 관람시간 카드에도 휴관일 + 상태 */
@@ -2990,7 +2992,7 @@ const BL=id=>'media/'+id+'.mp4';
   put();if(nl)new MutationObserver(put).observe(nl,{childList:true})});
  /* ④ 팝업 */
  cfg('popup').then(P=>{if(!P||!P.on||!P.title)return;if(P.until&&new Date(P.until+'T23:59:59')<new Date())return;let k='';try{k=localStorage.getItem('jamsa_pop_hide')}catch(x){}if(k===String(P.v))return;
-  const d=document.createElement('div');d.className='admpop';d.innerHTML=`<div class="apb">${P.img?`<img src="${e(P.img)}" alt="" style="width:100%;height:auto;border-radius:14px">`:'<img src="img/ch/nue.png" alt="">'}<h3>${e(P.title)}</h3><p>${e(P.body)}</p>${P.link?`<a class="btn" href="${e(P.link)}" target="_blank" rel="noopener">자세히 보기</a>`:''}<div class="apf"><button type="button" data-h>오늘 그만 보기</button><button type="button" data-c>✕ 닫기</button></div></div>`;
+  const d=document.createElement('div');d.className='admpop';d.innerHTML=`<div class="apb">${P.img?`<img src="${e(P.img)}" alt="" style="width:100%;height:auto;border-radius:14px">`:'<img src="img/ch/nue.png" alt="">'}<h3>${e(P.title)}</h3><p>${e(P.body)}</p>${P.link?`<a class="btn" href="${e(P.link)}" target="_blank" rel="noopener">${e(P.linkText||'자세히 보기')}</a>`:''}${P.ask?`<a class="askqr" href="${e(P.ask)}" target="_blank" rel="noopener"><img src="img/win/ask-qr.png" alt="24시간 문의 QR코드" width="84" height="84"><span><b>💬 24시간 문의 가능</b><small>QR을 찍거나 여기를 누르면 바로 남길 수 있어요.</small></span></a>`:''}<div class="apf"><button type="button" data-h>오늘 그만 보기</button><button type="button" data-c>✕ 닫기</button></div></div>`;
   document.body.appendChild(d);d.onclick=ev=>{if(ev.target.matches('[data-h]')){try{localStorage.setItem('jamsa_pop_hide',String(P.v))}catch(x){}d.remove()}if(ev.target.matches('[data-c]')||ev.target===d)d.remove()}});
  /* ⑤ 하단 ADMIN → 새 관리자 */
  document.querySelectorAll('a[href="https://jamsamuseum.co.kr/admin"]').forEach(a=>{a.href='/admin';a.removeAttribute('target')});

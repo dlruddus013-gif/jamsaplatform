@@ -1293,10 +1293,35 @@ p{letter-spacing:-.012em}
       <a href="#story"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6h9a3 3 0 0 1 3 3v17a3 3 0 0 0-3-3H6zM26 6h-5a3 3 0 0 0-3 3v17a3 3 0 0 1 3-3h5z"/></svg>양잠이야기</a>
       <a href="#sheep"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="16" cy="15" r="8"/><path d="M12 24v3M20 24v3"/><circle cx="13" cy="14" r="1" fill="currentColor"/><circle cx="19" cy="14" r="1" fill="currentColor"/></svg>체험존</a>
       <a href="#visit"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 28s-9-8-9-15a9 9 0 0 1 18 0c0 7-9 15-9 15z"/><circle cx="16" cy="13" r="3"/></svg>오시는길</a>
+      <a class="hl" href="#winterbook" onclick="var t=document.getElementById('winterbook');if(t){event.preventDefault();t.scrollIntoView({behavior:'smooth'})}">겨울체험 예약</a>
       <a class="hl" href="#group">단체예약</a>
       <a class="hl" href="#learn">방문체험학습</a>
     </div>
   </nav>
+
+  <section class="band" id="winterbook" style="background:var(--wash)">
+    <style>
+    #winterbook .wb{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:18px}
+    #winterbook .wc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}
+    #winterbook .wc .em{font-size:38px;line-height:1}#winterbook .wc h3{margin:4px 0 0;font-family:var(--display);font-size:20px}
+    #winterbook .wc .pr{font-family:var(--display);font-size:22px;color:var(--plum)}#winterbook .wc .pr small{font-size:13px;color:var(--muted);font-family:inherit}
+    #winterbook .wc p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+    #winterbook .wcta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+    #winterbook .wnote{margin-top:14px;color:var(--muted);font-size:14px;line-height:1.6}
+    </style>
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">겨울 시즌 · 체험 · 자리 예약</span><h2>오두막 · 평상 · 겨울 체험, 미리 사고 자리까지 예약하세요</h2><p>온라인으로 먼저 구매하거나, 날짜·시간·자리를 골라 예약한 뒤 현장 매표소에서 결제할 수 있어요. 입장권은 별도예요.</p></div>
+      <div class="wb">
+        <div class="wc"><span class="em">🛖</span><h3>오두막</h3><div class="pr">40,000원 <small>/ 1동 · 3시간</small></div><p>최대 6명 · 모닥불 체험권 포함 · 오전 10시~1시 / 오후 2시~5시 · 10동</p></div>
+        <div class="wc"><span class="em">🔥</span><h3>썰매장 비닐평상+난로</h3><div class="pr">29,900원 <small>/ 1곳 · 3시간</small></div><p>최대 6명 · 비닐하우스 평상과 난로 · 장작은 별도(1망 9,900원)</p></div>
+        <div class="wc"><span class="em">🐟</span><h3>빙어잡기 체험</h3><div class="pr">5,000원 <small>/ 1인</small></div><p>오전 11시 · 오후 1시 · 오후 3시 · 1회 약 40분</p></div>
+        <div class="wc"><span class="em">🐑</span><h3>양 먹이주기 체험</h3><div class="pr">5,000원 <small>/ 1인</small></div><p>양떼정원에서 양·염소에게 건초 먹이주기</p></div>
+        <div class="wc"><span class="em">🍭</span><h3>달고나 뽑기 체험</h3><div class="pr">6,000원 <small>/ 1인</small></div><p>오전 11시 · 오후 1시 · 오후 3시 · 모양 뽑기 도전</p></div>
+      </div>
+      <div class="wcta"><a class="btn" href="https://la2fdoci.com/jamsahome/product/productList.do" target="_blank" rel="noopener">온라인 특가로 구매하기 ↗</a><a class="btn ghost" href="https://jamsa-season-kiosk.vercel.app/reserve.html" target="_blank" rel="noopener">날짜·시간·자리 예약하기 ↗</a></div>
+      <p class="wnote">· 온라인에서 산 분도 예약 화면에서 "이미 구매했어요"를 고르면 자리를 잡을 수 있어요.<br>· 예약 시간 10분 전까지 매표소에서 이름과 연락처 뒤 4자리로 확인해 주세요. 매주 월요일 휴관.<br>· 문의 043-235-1267 · 취소·환불은 구매 후 7일 이내(라이프도씨 고객센터 032-326-9503)</p>
+    </div>
+  </section>
 
   <section class="band" id="park">
     <div class="wrap">

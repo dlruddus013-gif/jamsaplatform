@@ -40,6 +40,21 @@
           "value": "*"
         }
       ]
+    },
+    {
+      "source": "/santa-test",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/santa-test",
+      "destination": "/santa"
     }
   ]
 }

@@ -60,6 +60,8 @@ dialog{width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overfl
 .ck{margin:0 0 12px;padding-left:20px}.pick{display:flex;gap:12px;align-items:center;min-height:52px;margin:0;border-top:1px solid var(--line);font-size:17px}.pick:last-child{border-bottom:1px solid var(--line)}.pick input{width:26px;height:26px;accent-color:var(--red)}
 input.pin{width:100%;-webkit-text-security:disc;letter-spacing:.3em;font-size:22px}
 .au{font-weight:600}.au.ok{color:var(--green)}.au.wait{color:#9a5b00}.pick small{display:block;font-size:14.5px;line-height:1.4}.pick small.staff{color:#a3142b}
+.tb{position:sticky;top:0;z-index:8;background:#ffd84d;color:#2a1b00;padding:10px 16px;text-align:center;font-size:15px;line-height:1.5}.tb button{min-height:36px;margin-left:8px;padding:4px 12px;border:1.5px solid #2a1b00;border-radius:8px;background:transparent;color:inherit;font:600 14.5px "Jamsa Sans",sans-serif;cursor:pointer}
+.test .code,.test .done{background:repeating-linear-gradient(135deg,#4a4a4a 0 18px,#5a5a5a 18px 36px)}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--deep);color:var(--cream);border-radius:10px;padding:12px 18px;z-index:9;max-width:90vw;text-align:center}
 </style>
 </head>
@@ -117,12 +119,14 @@ input.pin{width:100%;-webkit-text-security:disc;letter-spacing:.3em;font-size:22
 </form></dialog>
 <script>
 const SB='https://ewxquecxsxsfhyzfaaci.supabase.co',KEY='sb_publishable_G2wWHOhRazQUn2nkNr7ZWg_xasgzW_O';
+const TEST=/\/santa-test\/?$/.test(location.pathname),FX=TEST?'sntest_':'santa_',LK=TEST?'sntest_':'santa_';
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const rpc=async(f,a)=>{let r;try{r=await fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})})}catch(e){throw new Error('인터넷 연결을 확인하고 다시 눌러 주세요')}if(!r.ok)throw new Error('잠시 연결이 어려워요. 다시 눌러 주세요');return r.json()};
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)};
-let TK=LS.g('santa_tok'),ME=null,INFO=null,OPEN=null,SHOT=null,JUST=0;
-let VID=LS.g('santa_vid');if(!VID){VID=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random();LS.s('santa_vid',VID)}
+if(TEST){document.documentElement.classList.add('test');document.title='[테스트] '+document.title;const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.appendChild(m);const b=document.createElement('div');b.className='tb';b.innerHTML='<b>테스트 화면</b> 실제 이벤트가 아니에요. 머리띠는 드리지 않아요.<br>직원 비밀번호 123456 <button type="button" id="rs">처음부터 다시</button>';document.body.prepend(b);b.querySelector('#rs').onclick=async()=>{if(TK)try{await rpc('sntest_reset',{p_tok:TK})}catch(e){}LS.d(LK+'tok');location.reload()}}
+let TK=LS.g(LK+'tok'),ME=null,INFO=null,OPEN=null,SHOT=null,JUST=0;
+let VID=LS.g(LK+'vid');if(!VID){VID=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random();LS.s(LK+'vid',VID)}
 const CH={naver:['네이버 리뷰','영수증이나 예약으로 방문 인증한 리뷰'],insta:['인스타그램','공개 계정의 게시물 또는 릴스'],cafe:['맘카페','지역 맘카페에 쓴 방문 후기']};
 const HOW={naver:['<a href="https://map.naver.com/p/search/%EC%9E%A0%EC%82%AC%EB%B0%95%EB%AC%BC%EA%B4%80/place/1591058710" target="_blank" rel="noopener">네이버에서 한국잠사박물관</a>을 열고 영수증 또는 예약으로 리뷰를 써요.','복사한 문구를 리뷰 맨 앞에 붙여 넣어요.','올라간 리뷰 화면을 캡처해요.'],insta:['공개 계정으로 게시물이나 릴스를 올려요. 스토리는 참여할 수 없어요.','복사한 문구를 본문 맨 앞에 붙여 넣어요.','게시물의 [링크 복사]를 누르고, 화면을 캡처해요.'],cafe:['카페 규칙에 맞는 게시판에 방문 후기를 써요.','복사한 문구를 글 맨 앞에 붙여 넣어요.','글의 [URL 복사]를 누르고, 화면을 캡처해요.']};
 const AT={ok:'✓ 글 자동 확인 완료',wait:'글을 자동으로 확인하고 있어요',staff:'직원이 후기를 직접 확인해 드려요'};
@@ -137,7 +141,7 @@ function view(){const i=INFO,me=!!ME;$('#hmax').textContent=i.max;
  if(!me){if(sold){$('#wT').textContent='준비한 머리띠를 모두 드렸어요';$('#wB').textContent='많이 참여해 주셔서 고맙습니다.'}
   else if(i.on&&i.today<i.from){$('#wT').textContent=md(i.from)+'에 시작해요';$('#wB').textContent='당일 이 페이지에서 인증번호를 받고, 박물관에서 후기를 써 주세요.'}
   else{$('#wT').textContent='이벤트가 끝났어요';$('#wB').textContent='다음 이벤트에서 만나요.'}return}
- $('#cd').textContent='#산타'+ME.code;$('#qt').innerHTML=E(phrase()).replace(/#산타\d+/,'<b style="white-space:nowrap">$&</b>');$('#call').hidden=!ME.items.some(x=>x.status==='pending');const g=ME.items.filter(x=>x.status==='given');$('#done').hidden=!g.length;if(g.length)$('#done').innerHTML=`<b>${JUST?`지금 머리띠 ${JUST}개를 드려 주세요`:'사용 완료'}</b>${g.map(x=>CH[x.channel][0]).join(', ')} 사용 완료, 모두 ${g.length}개`;draw()}
+ $('#cd').textContent='#산타'+ME.code;$('#qt').innerHTML=E(phrase()).replace(/#산타\d+/,'<b style="white-space:nowrap">$&</b>');$('#call').hidden=!ME.items.some(x=>x.status==='pending');const g=ME.items.filter(x=>x.status==='given');$('#done').hidden=!g.length;if(g.length)$('#done').innerHTML=`<b>${TEST?`테스트 사용처리 ${JUST||g.length}개 완료`:JUST?`지금 머리띠 ${JUST}개를 드려 주세요`:'사용 완료'}</b>${g.map(x=>CH[x.channel][0]).join(', ')} 사용 완료, 모두 ${g.length}개`;draw()}
 const pend=()=>ME.items.filter(x=>x.status==='pending'),picked=()=>[...document.querySelectorAll('#dL input:checked')].map(x=>+x.value);
 const cnt=()=>{const n=picked().length;$('#dB').textContent=n?`머리띠 ${n}개 사용처리`:'후기를 골라 주세요';$('#dB').disabled=!n};
 $('#use').onclick=()=>{$('#dC').textContent='#산타'+ME.code;$('#dL').innerHTML=pend().map(x=>`<label class="pick"><input type="checkbox" value="${x.id}" checked><span>${CH[x.channel][0]}<small class="au ${x.auto||'staff'}">${x.auto==='ok'?'✓ 인증번호 자동 확인 완료':x.auto==='wait'?'자동 확인 중, 급하면 직접 열어 확인':'직접 열어 확인해 주세요'}</small></span></label>`).join('');$('#pn').value='';$('#e2').textContent='';cnt();$('#dl').showModal();$('#pn').focus()};
@@ -160,16 +164,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)
 $('#cp').onclick=async()=>{const t=phrase();try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('복사했어요. 후기 맨 앞에 붙여 넣어 주세요')};
 document.addEventListener('change',async e=>{if(e.target.id!=='fl'||!e.target.files[0])return;$('#e1').textContent='';try{SHOT=await shot(e.target.files[0]);$('#fv').innerHTML=`<img src="${SHOT.d}" alt="고른 캡처">다른 캡처로 바꾸기`}catch(x){SHOT=null;$('#e1').textContent=x.message}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('.btn'),er=f.querySelector('.err');er.textContent='';
- if(f.id==='fs'){b.disabled=true;try{const r=await rpc('santa_start',{p:{phone:$('#ph').value,agree:$('#ag').checked,vid:VID}});if(!r.ok)er.textContent=r.msg;else{TK=r.token;LS.s('santa_tok',TK);ME=r.me;view();scrollTo(0,0)}}catch(x){er.textContent=x.message}b.disabled=false;return}
- if(f.id==='fu'){const pin=$('#pn').value.replace(/\D/g,'');if(!pin){er.textContent='직원 비밀번호를 넣어 주세요';$('#pn').focus();return}b.disabled=true;b.textContent='처리하고 있어요';try{const r=await rpc('santa_use',{p_tok:TK,p_ids:picked(),p_pin:pin});$('#pn').value='';if(r.me)ME=r.me;if(r.ok){$('#dl').close();OPEN=null;JUST=r.n;setTimeout(()=>{JUST=0;if(ME)view()},60000);view();scrollTo({top:0,behavior:'smooth'});toast('사용처리했어요. 머리띠 '+r.n+'개를 드려 주세요');return}if(r.relogin){$('#dl').close();TK=null;ME=null;LS.d('santa_tok');view();return}er.textContent=r.msg}catch(x){er.textContent=x.message}cnt();$('#pn').focus();return}
+ if(f.id==='fs'){b.disabled=true;try{const r=await rpc(FX+'start',{p:{phone:$('#ph').value,agree:$('#ag').checked,vid:VID}});if(!r.ok)er.textContent=r.msg;else{TK=r.token;LS.s(LK+'tok',TK);ME=r.me;view();scrollTo(0,0)}}catch(x){er.textContent=x.message}b.disabled=false;return}
+ if(f.id==='fu'){const pin=$('#pn').value.replace(/\D/g,'');if(!pin){er.textContent='직원 비밀번호를 넣어 주세요';$('#pn').focus();return}b.disabled=true;b.textContent='처리하고 있어요';try{const r=await rpc(FX+'use',{p_tok:TK,p_ids:picked(),p_pin:pin});$('#pn').value='';if(r.me)ME=r.me;if(r.ok){$('#dl').close();OPEN=null;JUST=r.n;setTimeout(()=>{JUST=0;if(ME)view()},60000);view();scrollTo({top:0,behavior:'smooth'});toast(TEST?'테스트 사용처리가 됐어요':'사용처리했어요. 머리띠 '+r.n+'개를 드려 주세요');return}if(r.relogin){$('#dl').close();TK=null;ME=null;LS.d(LK+'tok');view();return}er.textContent=r.msg}catch(x){er.textContent=x.message}cnt();$('#pn').focus();return}
  if(!f.dataset.c)return;if(!$('#nk').value.trim()){er.textContent='후기에 보이는 닉네임을 적어 주세요';$('#nk').focus();return}
  if($('#lk')&&!$('#lk').value.trim()){er.textContent='글 주소를 붙여 넣어 주세요';$('#lk').focus();return}
  if(!SHOT){er.textContent='올린 후기 화면을 캡처해서 골라 주세요';return}
- b.disabled=true;b.textContent='제출하고 있어요';try{const r=await rpc('santa_submit',{p_tok:TK,p_channel:f.dataset.c,p:{nickname:$('#nk').value,link:$('#lk')?$('#lk').value:'',shot:SHOT.d,dh:SHOT.h}});
-  if(r.ok){ME=r.me;OPEN=null;SHOT=null;view();scrollTo({top:0,behavior:'smooth'});toast('제출했어요. 매표소로 와 주세요');return}if(r.relogin){TK=null;ME=null;LS.d('santa_tok');view()}er.textContent=r.msg}catch(x){er.textContent=x.message}b.disabled=false;b.textContent='제출하기'});
+ b.disabled=true;b.textContent='제출하고 있어요';try{const r=await rpc(FX+'submit',{p_tok:TK,p_channel:f.dataset.c,p:{nickname:$('#nk').value,link:$('#lk')?$('#lk').value:'',shot:SHOT.d,dh:SHOT.h}});
+  if(r.ok){ME=r.me;OPEN=null;SHOT=null;view();scrollTo({top:0,behavior:'smooth'});toast('제출했어요. 매표소로 와 주세요');return}if(r.relogin){TK=null;ME=null;LS.d(LK+'tok');view()}er.textContent=r.msg}catch(x){er.textContent=x.message}b.disabled=false;b.textContent='제출하기'});
 setInterval(()=>{if(ME)$('#clk').textContent=new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})},1000);
-async function sync(){if(!TK||document.hidden||OPEN||$('#dl').open)return;try{const r=await rpc('santa_me',{p_tok:TK});if(r.ok){const was=ME&&JSON.stringify([ME.items,INFO]);const g=ME&&r.me.items.some(x=>x.status==='given'&&ME.items.some(y=>y.id===x.id&&y.status==='pending'));ME=r.me;INFO=r.info;if(was!==JSON.stringify([ME.items,INFO]))view();if(g)toast('머리띠 사용처리가 끝났어요. 메리 크리스마스!')}else{TK=null;ME=null;LS.d('santa_tok');view()}}catch(e){}}
-(async()=>{try{INFO=await rpc('santa_info');if(TK){const r=await rpc('santa_me',{p_tok:TK});if(r.ok)ME=r.me;else{TK=null;LS.d('santa_tok')}}view()}catch(e){$('#sWait').hidden=false;$('#wT').textContent='페이지를 불러오지 못했어요';$('#wB').textContent=e.message+'.'}setInterval(sync,6000)})();
+async function sync(){if(!TK||document.hidden||OPEN||$('#dl').open)return;try{const r=await rpc(FX+'me',{p_tok:TK});if(r.ok){const was=ME&&JSON.stringify([ME.items,INFO]);const g=ME&&r.me.items.some(x=>x.status==='given'&&ME.items.some(y=>y.id===x.id&&y.status==='pending'));ME=r.me;INFO=r.info;if(was!==JSON.stringify([ME.items,INFO]))view();if(g)toast('머리띠 사용처리가 끝났어요. 메리 크리스마스!')}else{TK=null;ME=null;LS.d(LK+'tok');view()}}catch(e){}}
+(async()=>{try{INFO=await rpc(FX+'info');if(TK){const r=await rpc(FX+'me',{p_tok:TK});if(r.ok)ME=r.me;else{TK=null;LS.d(LK+'tok')}}view()}catch(e){$('#sWait').hidden=false;$('#wT').textContent='페이지를 불러오지 못했어요';$('#wB').textContent=e.message+'.'}setInterval(sync,6000)})();
 </script>
 </body>
 </html>

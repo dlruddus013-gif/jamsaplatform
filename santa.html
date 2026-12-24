@@ -60,6 +60,7 @@ dialog{width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overfl
 .ck{margin:0 0 12px;padding-left:20px}.pick{display:flex;gap:12px;align-items:center;min-height:52px;margin:0;border-top:1px solid var(--line);font-size:17px}.pick:last-child{border-bottom:1px solid var(--line)}.pick input{width:26px;height:26px;accent-color:var(--red)}
 input.pin{width:100%;-webkit-text-security:disc;letter-spacing:.3em;font-size:22px}
 .au{font-weight:600}.au.ok{color:var(--green)}.au.wait{color:#9a5b00}.pick small{display:block;font-size:14.5px;line-height:1.4}.pick small.staff{color:#a3142b}
+.how{list-style:none;margin:0;padding:0;counter-reset:h}.how li{counter-increment:h;position:relative;padding:14px 0 14px 46px;border-top:1px solid var(--line);color:#4d2a32}.how li:last-child{border-bottom:1px solid var(--line)}.how li::before{content:counter(h);position:absolute;left:4px;top:9px;font:700 32px/1.2 "Jamsa Bidan",serif;color:var(--red)}.how b{display:block;font-weight:800;font-size:17.5px;color:var(--deep)}.hown{margin:14px 0 0}
 .tb{position:sticky;top:0;z-index:8;background:#ffd84d;color:#2a1b00;padding:10px 16px;text-align:center;font-size:15px;line-height:1.5}.tb button{min-height:36px;margin-left:8px;padding:4px 12px;border:1.5px solid #2a1b00;border-radius:8px;background:transparent;color:inherit;font:600 14.5px "Jamsa Sans",sans-serif;cursor:pointer}
 .test .code,.test .done{background:repeating-linear-gradient(135deg,#4a4a4a 0 18px,#5a5a5a 18px 36px)}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--deep);color:var(--cream);border-radius:10px;padding:12px 18px;z-index:9;max-width:90vw;text-align:center}
@@ -92,6 +93,15 @@ input.pin{width:100%;-webkit-text-security:disc;letter-spacing:.3em;font-size:22
   <div id="chs"></div>
 </section>
 
+<section id="how"><h2>머리띠 받는 방법</h2>
+  <ol class="how">
+    <li><b>인증번호 받기</b>이벤트 날 박물관에서 이 페이지에 휴대폰 번호를 넣어요.</li>
+    <li><b>후기 쓰기</b>문구를 복사해 네이버 리뷰, 인스타, 맘카페 후기 맨 앞에 붙여 넣어요.</li>
+    <li><b>캡처 제출하기</b>올린 후기 화면을 캡처해서 내요. 인스타와 맘카페는 글 주소도 함께 넣어요.</li>
+    <li><b>매표소에서 사용하기</b>이 화면을 보여 주면 직원이 [직원 사용처리]를 눌러요. 초록색으로 바뀌면 머리띠를 받아요.</li>
+  </ol>
+  <p class="hown">사용처리는 직원이 해 드려요. 한 번 사용한 후기로는 다시 받을 수 없고, 박물관을 나가기 전 매표소에서 받아 주세요.</p>
+</section>
 <section><h2>참여 규칙</h2>
   <details open><summary>꼭 확인해 주세요</summary><ul>
     <li>별점이나 내용은 선물과 관계없어요. 느낀 그대로 써 주세요.</li>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>한국잠사박물관 오두막·체험 예약</title>
+<meta property="og:title" content="한국잠사박물관 오두막·체험 예약"><meta property="og:description" content="구매하신 오두막·비닐평상·불멍·체험의 날짜와 자리를 예약하세요">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+:root{--c:#ff7a59;--c2:#ffe3d9;--y:#ffd45e;--m:#3cc99a;--m2:#dff8ee;--s:#5aa9ff;--s2:#e3f1ff;--g:#8b6cff;--ink:#2d2a4a;--sub:#6b6890}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Gowun Dodum","Noto Sans KR",sans-serif;color:var(--ink);background:
+ radial-gradient(circle at 8% 12%,#fff 0 46px,transparent 47px),radial-gradient(circle at 13% 10%,#fff 0 34px,transparent 35px),
+ radial-gradient(circle at 90% 8%,#fff 0 52px,transparent 53px),radial-gradient(circle,rgba(255,212,94,.35) 0 3px,transparent 4px) 0 0/46px 46px,
+ linear-gradient(180deg,#bfe4ff 0%,#e9f7ff 45%,#fff6e8 100%) fixed}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.j{font-family:Jua,sans-serif;font-weight:400}
+.top{display:flex;align-items:center;gap:12px;padding:14px max(3vw,16px);background:rgba(255,255,255,.92);border-bottom:3px solid #ffe3a3}
+.top h1{margin:0;font-size:24px}.top h1 small{color:var(--c);font-size:15px;margin-left:8px}
+.top .sp{flex:1}.top a,.top button{font-family:Jua,sans-serif;text-decoration:none;color:var(--ink);border:2px solid #dfe6f5;border-radius:999px;padding:8px 16px;background:#fff;font-size:16px}
+main{max-width:1100px;margin:0 auto;padding:22px max(3vw,16px) 60px}
+.steps{display:flex;gap:8px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.steps span{font-family:Jua,sans-serif;padding:6px 14px;border-radius:999px;background:#fff;color:#a7a3c4;border:2px solid #e6edfb}
+.steps span.on{background:var(--y);color:var(--ink);border-color:var(--y)}.steps span.ok{background:var(--m2);color:#1f9a70;border-color:#bfeedb}
+.card{background:#fff;border:4px solid #ffe08a;border-radius:34px;padding:clamp(18px,3vw,30px);box-shadow:0 18px 0 -6px #ffd45e,0 30px 50px -24px rgba(60,90,160,.4)}
+.card h2{margin:0 0 6px;font-size:clamp(28px,3.4vw,38px)}.card .lead{color:var(--sub);margin:0 0 18px;font-size:17px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.it{border:3px solid #e6edfb;border-radius:26px;background:#fff;padding:18px;text-align:left;min-height:140px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 0 #e6edfb}
+.it .em{font-size:40px}.it b{font-family:Jua,sans-serif;font-weight:400;font-size:23px}.it small{color:var(--sub)}
+.it.exp{border-color:#ffd9cc;box-shadow:0 6px 0 #ffd9cc}.it.cabin{border-color:#cfe3ff;box-shadow:0 6px 0 #cfe3ff}.it.food{border-color:#cdeedd;box-shadow:0 6px 0 #cdeedd}
+.grp{font-family:Jua,sans-serif;font-size:20px;margin:18px 0 10px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.dy{border:3px solid #e6edfb;border-radius:20px;background:#fff;padding:12px 6px;text-align:center;box-shadow:0 5px 0 #e6edfb}
+.dy b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:26px}.dy span{color:var(--sub);font-size:14px}
+.dy.on{background:var(--s);border-color:var(--s);color:#fff;box-shadow:0 5px 0 #3b86d9}.dy.on span{color:#eaf4ff}
+.dy[disabled]{opacity:.35}.dy.sat b{color:#3b86d9}.dy.sun b{color:#e0532f}.dy.on b{color:#fff}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px}
+.sl{border:3px solid #ffd9cc;border-radius:22px;background:#fffaf3;padding:16px;min-height:96px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.sl b{font-family:Jua,sans-serif;font-weight:400;font-size:26px}.sl span{color:var(--sub);font-size:14px}
+.sl.on{background:var(--c);border-color:var(--c);color:#fff}.sl.on span{color:#fff}.sl[disabled]{opacity:.4}
+.row{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.step{display:flex;align-items:center;gap:14px}.step button{width:70px;height:70px;border-radius:22px;border:3px solid #e6edfb;background:#fff;font-size:34px;font-weight:900;color:var(--ink)}
+.step b{font-family:Jua,sans-serif;font-weight:400;font-size:46px;min-width:70px;text-align:center;color:var(--c)}
+label.f{display:block;font-family:Jua,sans-serif;font-size:20px;margin:16px 0 8px}
+input.t{width:100%;font:inherit;font-size:26px;padding:14px 18px;border:3px solid #e6edfb;border-radius:20px;background:#f8fbff}
+.ph{font-family:Jua,sans-serif;font-size:40px;letter-spacing:.06em;color:var(--s);border:3px dashed #b9dcff;border-radius:22px;background:#f5faff;padding:10px 18px;min-height:72px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin-top:10px}
+.pad button{min-height:68px;border-radius:20px;border:3px solid #e6edfb;background:#fff;font-family:Jua,sans-serif;font-size:30px;color:var(--ink);box-shadow:0 5px 0 #e6edfb}
+.pad button:nth-child(3n+1){border-color:#ffd9cc;box-shadow:0 5px 0 #ffd9cc}.pad button:nth-child(3n+2){border-color:#cdeedd;box-shadow:0 5px 0 #cdeedd}.pad button:nth-child(3n){border-color:#d7e8ff;box-shadow:0 5px 0 #d7e8ff}
+.go{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.go button{min-height:68px;padding:0 28px;border-radius:22px;font-family:Jua,sans-serif;font-size:23px;border:3px solid #e6edfb;background:#fff;color:var(--sub)}
+.go .pri{flex:1;background:linear-gradient(180deg,#ff8f6e,#ff6a45);color:#fff;border:0;box-shadow:0 7px 0 #e0532f}
+.go .pri[disabled]{background:#ffd2c4;box-shadow:0 6px 0 #f3b9a6}
+.msg{color:#e0532f;font-family:Jua,sans-serif;font-size:19px;margin-top:12px;min-height:24px}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:20px;background:#f8fbff;border-radius:22px;padding:18px 22px;margin-top:10px}
+.sum dt{color:var(--sub)}.sum dd{margin:0;font-family:Jua,sans-serif}
+.done{text-align:center}.done .big{font-size:80px}.done .code{display:inline-block;font-family:Jua,sans-serif;font-size:44px;letter-spacing:.08em;background:var(--y);border-radius:22px;padding:8px 26px;margin:10px 0}
+.note{background:#fff4e0;border-radius:18px;padding:14px 18px;margin-top:16px;color:#7a5a1a;font-size:16px;line-height:1.6;text-align:left}
+.staff table{width:100%;border-collapse:collapse;font-size:15px}.staff th,.staff td{padding:10px;border-bottom:1px solid #eef1f8;text-align:left}
+.staff th{color:var(--sub);font-weight:700}.staff .st{font-family:Jua,sans-serif;padding:3px 10px;border-radius:10px}
+.staff .s-예약{background:var(--s2);color:#2b6fc4}.staff .s-방문{background:var(--m2);color:#1f9a70}.staff .s-취소{background:#eee;color:#888}
+.staff td button{border:2px solid #e6edfb;background:#fff;border-radius:10px;padding:6px 10px;margin-right:4px}
+.pr{font-family:Jua,sans-serif;font-size:21px;color:var(--c)}.pr small{font-family:"Gowun Dodum",sans-serif;font-size:14px;color:var(--sub)}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px;background:linear-gradient(180deg,#eaf7ee,#d9f0e2);border-radius:26px;padding:16px;border:3px dashed #a8dcbf}
+.map .zone{grid-column:1/-1;font-family:Jua,sans-serif;font-size:18px;color:#2f7d58}
+.u{border:3px solid #bfe3cf;border-radius:20px;background:#fff;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 #bfe3cf}
+.u .em{font-size:28px}.u b{font-family:Jua,sans-serif;font-weight:400;font-size:19px}.u span{font-size:13px;color:var(--sub)}
+.u.on{background:var(--m);border-color:var(--m);color:#fff;box-shadow:0 5px 0 #23a77a}.u.on span{color:#fff}.u[disabled]{background:#eee;border-color:#ddd;box-shadow:none;opacity:.6}
+.pays{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.pay{border:3px solid #e6edfb;border-radius:24px;background:#fff;padding:16px;text-align:left;min-height:110px;box-shadow:0 6px 0 #e6edfb}
+.pay b{font-family:Jua,sans-serif;font-weight:400;font-size:22px;display:block}.pay span{color:var(--sub);font-size:15px}
+.pay.on{border-color:var(--s);background:var(--s2);box-shadow:0 6px 0 #9cc8f5}
+.qr{display:flex;justify-content:center;margin:12px 0}.qr img,.qr canvas{border:10px solid #fff;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+@media(max-width:700px){.map{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.step button{width:58px;height:58px}}
+
+.shop{margin-bottom:20px}.plist{display:grid;gap:0}.pl{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:2px dashed #e6edfb}.pl:last-child{border-bottom:0}.pl .em{font-size:30px}.pl b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:19px}.pl small{color:var(--sub);font-size:14px}.pl .pr{text-align:right;white-space:nowrap}
+.buy{display:block;text-align:center;text-decoration:none;margin-top:14px;padding:18px;border-radius:22px;font-family:Jua,sans-serif;font-size:22px;color:#fff;background:linear-gradient(180deg,#4fb0ff,#3b86d9);box-shadow:0 7px 0 #2b69b0}
+.buyqr{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.buyqr b{font-size:21px}
+.alt{text-align:center;margin:18px 0 0}.alt button,.alt a{border:0;background:none;color:#2b69b0;text-decoration:underline;font-size:16px;padding:10px}
+label.f small{font-family:"Gowun Dodum",sans-serif;color:var(--sub);font-size:14px}.gs{font-family:"Gowun Dodum",sans-serif;font-size:15px;color:var(--sub)}
+.booked{background:var(--m2);border-radius:20px;padding:14px 18px;margin-bottom:18px;line-height:1.7}.booked span{color:#1f9a70;font-weight:700}
+.it[disabled]{opacity:.55}.sl b{word-break:keep-all}.lead,.note,.pl small{word-break:keep-all}
+@media(max-width:700px){.top{flex-wrap:nowrap;gap:6px}.top h1{font-size:19px;white-space:nowrap}.top h1 small{display:none}.top a,.top button{font-size:13px;padding:7px 10px;white-space:nowrap}.steps{gap:5px;flex-wrap:nowrap}.steps span{font-size:13px;padding:6px 9px;white-space:nowrap}.items{grid-template-columns:1fr}.days{grid-template-columns:repeat(4,1fr)}.pl .pr small{display:block}input.t{font-size:20px}.sum{font-size:17px;padding:16px}.staff{overflow-x:auto}}
+@media(max-width:700px){.shop{margin-bottom:34px}.done .code{font-size:32px;padding:8px 18px;white-space:nowrap}.go button{font-size:20px;padding:0 18px;white-space:nowrap}.map .zone{font-size:16px;word-break:keep-all}.gs{display:block;margin-top:4px}}
+</style>
+</head>
+<body>
+<header class="top"><h1>🗓️ 잠사박물관 예약<small>체험 · 오두막 · 불멍 · 식사</small></h1><span class="sp"></span><button id="staffbtn">직원 확인</button><a href="/" id="tohome">← 사용처리로</a></header>
+<main id="app"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const SB='https://ewxquecxsxsfhyzfaaci.supabase.co',PK='sb_publishable_G2wWHOhRazQUn2nkNr7ZWg_xasgzW_O';
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rpc=async(fn,a)=>{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify(a||{})});const t=await r.text();if(!r.ok)throw new Error(/PIN|LOCK/.test(t)?'PIN':'서버 오류');return JSON.parse(t)};
+const BUY='https://la2fdoci.com/main/product/91';
+let KKEY='';try{KKEY=localStorage.getItem('jkp-kiosk-key')||''}catch(e){}
+let DEV='';try{DEV=localStorage.getItem('jkp-dev-id')||''}catch(e){}
+const EM={'빙어잡기 체험':'🐟','달고나 만들기':'🍭','동물 먹이주기':'🐑','간식 굽기':'🍠','오두막':'🛖','오두막 종일':'🛖','비닐평상+난로':'⛺','불멍 굽기 체험':'🔥','식사 (단체 식당)':'🍚'};
+const KN={exp:'체험',cabin:'오두막 · 평상 · 불멍',food:'식사'};
+const DAYS=['일','월','화','수','목','금','토'];
+const ymd=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)};
+const slotTxt=s=>{if(s==='10:00~17:00')return '종일 10시~17시';const[h,m]=s.split(':').map(Number);return (h<12?'오전 ':'오후 ')+(h>12?h-12:h)+'시'+(m?' '+m+'분':'')};
+const won=n=>(+n||0).toLocaleString('ko-KR')+'원';
+const fmtDay=v=>{const d=new Date(v+'T00:00:00');return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+DAYS[d.getDay()]+')'};
+const LB=x=>{const i=R.A.find(y=>y.item===x);return (i&&i.label)||x};
+const IT=()=>R.A.find(x=>x.item===R.item)||{};
+const isCab=()=>IT().kind==='cabin';
+const perSeat=()=>isCab()&&!/불멍/.test(R.item||'');
+const fresh=()=>({step:1,day:ymd(new Date()),item:null,slot:null,unit:null,U:[],order:'',qty:2,name:'',phone:'',msg:'',done:null,mode:'buy',own:[],booked:[],busy:false});
+const R=Object.assign(fresh(),{A:[],O:[],staff:false,pin:'',list:[]});
+let idle=0;const bump=()=>{clearTimeout(idle);if(KKEY)idle=setTimeout(()=>{if(!R.staff){Object.assign(R,fresh());draw()}},180000)};
+const left=i=>{const o=R.own.find(x=>x.item===i);return o?o.left:0};
+const okPhone=()=>/^01[016789]\d{7,8}$/.test(R.phone);
+const fmtPh=d=>d.length>7?d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4):d.length>3?d.slice(0,3)+'-'+d.slice(3):d;
+async function loadU(){R.U=[];if(!isCab()||!R.slot){draw();return}try{R.U=await rpc('jkp_resv_units',{p_day:R.day,p_item:R.item,p_slot:R.slot})}catch(e){R.U=[]}draw()}
+async function loadA(){try{R.A=await rpc('jkp_resv_avail',{p_day:R.day});if(!R.O.length){const w=await rpc('jkp_resv_web_avail',{p_day:R.day});R.O=w.open_days||[]}}catch(e){if(!R.A.length)R.msg='인터넷 연결을 확인해 주세요'}draw()}
+function stepsBar(){const L=['구매 확인','상품','날짜·자리','인원·완료'];return '<div class="steps">'+L.map((l,i)=>`<span class="${R.step===i+1?'on':R.step>i+1?'ok':''}">${i+1}. ${l}</span>`).join('')+'</div>'}
+const uName=()=>{const u=R.U.find(x=>String(x.id)===R.unit);return u?u.name:''};
+function shop(){const g=R.A.filter(x=>x.price).sort((a,b)=>(a.kind==='cabin'?0:1)-(b.kind==='cabin'?0:1));return `<div class="card shop"><h2>먼저 구매해 주세요</h2><p class="lead">자리는 구매한 분만 예약할 수 있어요. 입장권은 별도예요.</p>
+ <div class="plist">${g.map(x=>`<div class="pl"><span class="em">${EM[x.item]||'⭐'}</span><div><b>${E(x.label)}</b><small>${E(x.note||'')}</small></div><span class="pr">${won(x.price)}<small> / ${E(x.unit||'1인')}</small></span></div>`).join('')||'<p class="lead">불러오는 중…</p>'}</div>
+ ${KKEY?`<div class="buyqr"><div class="qr" id="bq"></div><p><b class="j">휴대폰 카메라로 QR을 찍어 구매하세요</b><br>결제가 끝나면 아래에서 구매를 확인해 주세요.</p></div>`:`<a class="buy" href="${BUY}" target="_blank" rel="noopener">라이프도씨에서 구매하기 ↗</a>`}</div>`}
+function draw(){const a=document.getElementById('app');bump();
+ if(R.staff){a.innerHTML=staffView();return}
+ if(R.done){const d=R.done;a.innerHTML=`<div class="card done"><div class="big">🎉</div><h2>예약이 완료됐어요!</h2><div class="code">${E(d.code)}</div>
+  <dl class="sum" style="text-align:left"><dt>예약</dt><dd>${EM[d.item]||''} ${E(d.label||d.item)}${d.unit?' · <b>'+E(d.unit)+'</b>':''}</dd><dt>날짜</dt><dd>${E(fmtDay(d.day))}<br>${E(slotTxt(d.slot))}</dd><dt>인원</dt><dd>${d.qty}명</dd><dt>이름</dt><dd>${E(R.name)}</dd><dt>결제</dt><dd>${d.pay==='구매완료'?'구매 확인 완료':R.mode==='food'?'식사는 현장에서 결제':'매표소 결제 '+won(d.amount)}</dd></dl>
+  <div class="note">📌 이 화면을 캡처하거나 예약번호를 적어 두세요.<br>📌 예약 시간 <b>10분 전</b>까지 매표소에 오셔서 <b>이름·연락처 뒤 4자리</b>를 말씀해 주세요.<br>📌 입장권은 별도예요. 받은 <b>입장 스티커는 옷에 꼭 붙여 주세요.</b></div>
+  <div class="go">${R.mode==='buy'?'<button data-a="more">다른 상품도 예약하기</button>':''}<button class="pri" data-a="home">처음으로</button></div></div>`;return}
+ let h=stepsBar();
+ if(R.step===1){
+  if(R.mode==='buy')h+=shop();
+  h+=`<div class="card"><h2>${R.mode==='buy'?'구매 확인 후 예약':R.mode==='food'?'식사 자리 예약':'매표소 결제 손님 예약'}</h2><p class="lead">${R.mode==='buy'?'구매할 때 쓴 이름과 휴대폰 번호를 그대로 입력해 주세요.':R.mode==='food'?'식사 메뉴는 현장에서 결제해요.':'결제를 받은 뒤 등록해 주세요.'}</p>
+   <label class="f" for="nm">이름</label><input class="t" id="nm" value="${E(R.name)}" placeholder="예) 홍길동" autocomplete="name">
+   <label class="f" for="ph">휴대폰 번호</label>${KKEY?`<div class="ph">${E(fmtPh(R.phone)||'010-')}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'C',0,'B'].map(n=>`<button data-a="k" data-v="${n}">${n==='C'?'지움':n==='B'?'←':n}</button>`).join('')}</div>`:`<input class="t" id="ph" type="tel" inputmode="numeric" value="${E(fmtPh(R.phone))}" placeholder="010-0000-0000" autocomplete="tel">`}
+   ${R.mode==='buy'?`<label class="f" for="od">주문번호 <small>이름이 다를 때만 적어 주세요</small></label><input class="t" id="od" value="${E(R.order)}" placeholder="예) LS20261224-0001" autocomplete="off">`:''}
+   <div class="msg" role="alert">${E(R.msg)}</div><div class="go"><button class="pri" data-a="check" ${R.busy?'disabled':''}>${R.busy?'확인하는 중…':R.mode==='buy'?'구매 확인하고 예약하기':'다음'}</button></div>
+   <p class="alt">${R.mode==='buy'?'<button data-a="mode" data-v="food">단체 식사만 예약할게요</button>':'<button data-a="mode" data-v="buy">← 처음으로</button>'}</p></div>`;
+  a.innerHTML=h;bind();if(KKEY&&R.mode==='buy'&&window.QRCode){const q=document.getElementById('bq');if(q)new QRCode(q,{text:BUY,width:180,height:180})}return}
+ h+='<div class="card">';
+ if(R.step===2){
+  if(R.booked.length)h+=`<div class="booked"><b class="j">이미 확정된 예약</b>${R.booked.map(b=>`<div>${EM[b.item]||''} ${E(fmtDay(b.day))} ${E(slotTxt(b.slot))} · ${E(b.unit||LB(b.item))} · ${b.qty}명 <span>${E(b.code)}</span></div>`).join('')}</div>`;
+  const G=R.mode==='food'?R.A.filter(x=>x.kind==='food'&&!/POS/.test(x.item)):R.mode==='staff'?R.A.filter(x=>x.price):R.A.filter(x=>R.own.some(o=>o.item===x.item));
+  const can=R.mode!=='buy'||G.some(x=>left(x.item)>0);
+  h+=`<h2>${can?'무엇을 예약할까요?':'구매하신 상품은 모두 예약됐어요'}</h2><p class="lead">${R.mode==='buy'?E(R.name)+'님이 구매하신 상품이에요.':'상품을 골라 주세요.'}</p>`;
+  ['cabin','exp','food'].forEach(k=>{const g=G.filter(x=>x.kind===k);if(!g.length)return;h+=`<div class="grp">${KN[k]}</div><div class="items">`+g.map(x=>{const l=left(x.item),off=R.mode==='buy'&&!l;return `<button class="it ${k}" data-a="item" data-v="${E(x.item)}" ${off?'disabled':''}><span class="em">${EM[x.item]||'⭐'}</span><b>${E(x.label||x.item)}</b>${R.mode==='buy'?`<span class="pr">${off?'예약 완료':'예약 가능 '+l+(x.kind==='cabin'&&!/불멍/.test(x.item)?'곳':'명')}</span>`:x.price?`<span class="pr">${won(x.price)} <small>/ ${E(x.unit||'1인')}</small></span>`:''}<small>${E(x.note||'')}</small></button>`}).join('')+'</div>'});
+  if(R.mode==='buy')h+=`<p class="alt"><a href="${BUY}" target="_blank" rel="noopener">상품 더 구매하기 ↗</a></p>`}
+ if(R.step===3){const it=IT();const t=new Date();let days='';for(let i=0;i<(R.span||14);i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),v=ymd(d),w=d.getDay(),off=w===1&&!R.O.includes(v);days+=`<button class="dy ${R.day===v?'on':''} ${w===6?'sat':w===0?'sun':''}" data-a="day" data-v="${v}" ${off?'disabled':''}><span>${i===0?'오늘':i===1?'내일':(d.getMonth()+1)+'월'}</span><b>${d.getDate()}</b><span>${DAYS[w]}요일${off?' 휴관':''}</span></button>`}
+  h+=`<h2>${EM[R.item]||''} ${E(LB(R.item))}</h2><p class="lead">날짜와 시간을 고르세요${isCab()?'. 그다음 자리를 골라요':''}</p><div class="days">${days}</div>${(R.span||14)<56?'<p class="alt"><button data-a="moredays">날짜 더 보기 ↓</button></p>':''}`;
+  if(it.slots){const now=new Date(),today=R.day===ymd(now),wOff=new Date(R.day+'T00:00:00').getDay()===1&&!R.O.includes(R.day);h+='<div class="slots">'+it.slots.map(s=>{const[hh,mm]=s.slot.slice(0,5).split(':').map(Number);const past=wOff||(today&&now.getHours()*60+now.getMinutes()>hh*60+mm-10);const lf=it.kind==='cabin'?(s.free||0):Math.max(0,it.cap-s.taken);return `<button class="sl ${R.slot===s.slot?'on':''}" data-a="slot" data-v="${s.slot}" ${past||!lf?'disabled':''}><b>${slotTxt(s.slot)}${it.kind==='cabin'&&s.slot.length===5?' ~ '+slotTxt(s.slot==='10:00'?'13:00':'17:00'):''}</b><span>${wOff?'휴관일':past?'마감':lf?(it.kind==='cabin'?'남은 자리 '+lf+'곳':'남은 자리 '+lf+'명'):'마감 (꽉 찼어요)'}</span></button>`}).join('')+'</div>';
+   if(it.kind==='cabin'&&R.slot){const cab=/^오두막/.test(R.item),fire=/불멍/.test(R.item);h+=`<div class="grp" style="margin-top:22px">📍 자리를 골라 주세요 <small class="gs">회색은 이미 예약된 자리</small></div><div class="map"><div class="zone">${cab?'🛖 오두막 마을 · 모닥불 체험권 포함':fire?'🔥 불멍 화로존 · 불멍 + 간식 굽기':'⛺ 썰매장 비닐평상 · 난로는 평상 밖 · 장작 별도'}</div>`+(R.U.length?R.U.map(u=>`<button class="u ${R.unit===String(u.id)?'on':''}" data-a="unit" data-v="${u.id}" ${u.taken?'disabled':''}><span class="em">${cab?'🛖':fire?'🔥':'⛺'}</span><b>${E(String(u.name).replace(/^(오두막|비닐평상|불멍 화로)\s*/,''))}번</b><span>${u.taken?'예약됨':'최대 '+u.cap+'명'}</span></button>`).join(''):'<p class="lead" style="grid-column:1/-1">자리 불러오는 중…</p>')+'</div>'}}}
+ if(R.step===4){const i=IT();h+=`<h2>몇 명이 이용할까요?</h2><div class="row"><div class="step"><button data-a="q" data-v="-1" aria-label="한 명 줄이기">−</button><b>${R.qty}</b><button data-a="q" data-v="1" aria-label="한 명 늘리기">+</button></div><span class="lead" style="margin:0">아이·어른 모두 포함${R.mode==='buy'&&!perSeat()?' · 구매 수량 안에서':''}</span></div>
+  <dl class="sum"><dt>예약</dt><dd>${EM[R.item]||''} ${E(LB(R.item))}${R.unit?' · '+E(uName()):''}</dd><dt>날짜</dt><dd>${E(fmtDay(R.day))}<br>${E(slotTxt(R.slot))}</dd><dt>이름</dt><dd>${E(R.name)}</dd><dt>연락처</dt><dd>${E(R.phone.slice(0,3)+'-****-'+R.phone.slice(-4))}</dd><dt>결제</dt><dd style="color:var(--c)">${R.mode==='buy'?'구매 확인 완료':R.mode==='food'?'식사는 현장 결제':'매표소 결제 '+won(perSeat()?i.price:i.price*R.qty)}</dd></dl>
+  <div class="note">예약 시간 10분 전까지 매표소에 와 주세요. 입장권은 별도예요.<br>날짜·자리 변경은 043-235-1267, 취소·환불은 구매 후 7일 이내 라이프도씨 고객센터 032-326-9503으로 문의해 주세요.</div>`}
+ const can=R.step===3?(!!R.slot&&(!isCab()||!!R.unit)):R.step===4?R.qty>0:false;
+ h+=`<div class="msg" role="alert">${E(R.msg)}</div><div class="go"><button data-a="back">← 이전</button>${R.step>2?`<button class="pri" data-a="next" ${can&&!R.busy?'':'disabled'}>${R.busy?'예약하는 중…':R.step===4?'예약 완료하기':'다음'}</button>`:''}</div></div>`;
+ a.innerHTML=h}
+function bind(){const n=document.getElementById('nm'),p=document.getElementById('ph'),o=document.getElementById('od');if(n)n.oninput=e=>{R.name=e.target.value};if(p&&p.tagName==='INPUT')p.oninput=e=>{R.phone=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=fmtPh(R.phone)};if(o)o.oninput=e=>{R.order=e.target.value};[n,p,o].forEach(x=>{if(x)x.onkeydown=e=>{if(e.key==='Enter')document.querySelector('[data-a=check]').click()}})}
+async function check(){R.msg='';if(R.name.trim().length<2){R.msg='이름을 입력해 주세요';return draw()}if(!okPhone()){R.msg='휴대폰 번호를 확인해 주세요';return draw()}
+ if(R.mode!=='buy'){R.step=2;draw();scrollTo(0,0);return}
+ R.busy=true;draw();try{const r=await rpc('jkp_order_lookup',{p_phone:R.phone,p_name:R.name.trim(),p_order:R.order.trim()||null});if(!r.ok)R.msg=r.msg;else{R.own=r.items;R.booked=r.booked;R.step=2}}catch(e){R.msg='인터넷 연결을 확인해 주세요'}R.busy=false;draw();if(R.step===2)scrollTo(0,0)}
+function maxQ(){let m=30;if(isCab()&&R.unit)m=(R.U.find(x=>String(x.id)===R.unit)||{}).cap||6;if(R.mode==='buy'&&!perSeat())m=Math.min(m,left(R.item));return Math.max(1,m)}
+function staffView(){if(!R.pin)return `<div class="card staff"><h2>직원 확인</h2><p class="lead">직원 PIN을 입력하면 예약 목록이 보여요</p><input class="t" id="pin" type="password" inputmode="numeric" placeholder="직원 PIN"><div class="msg">${E(R.msg)}</div><div class="go"><button data-a="out">닫기</button><button class="pri" data-a="pin">확인</button></div></div>`;
+ const L=R.list;const by={};L.forEach(r=>{const k=r.slot+' · '+r.item;(by[k]=by[k]||[]).push(r)});
+ return `<div class="card staff"><div class="row" style="margin:0 0 10px"><h2 style="margin:0">예약 목록</h2><input type="date" id="sd" value="${R.day}" style="font:inherit;font-size:18px;padding:8px;border:2px solid #e6edfb;border-radius:12px"><button data-a="sref" class="j" style="border:2px solid #e6edfb;background:#fff;border-radius:12px;padding:8px 14px">새로고침</button><span class="sp" style="flex:1"></span><button data-a="sbook" class="j" style="border:0;background:var(--c);color:#fff;border-radius:12px;padding:10px 16px">+ 매표소 결제 손님 예약</button><button data-a="out" style="border:2px solid #e6edfb;background:#fff;border-radius:12px;padding:8px 14px">닫기</button></div>
+ <p class="lead">총 ${L.filter(r=>r.status!=='취소').reduce((a,r)=>a+r.qty,0)}명 · ${L.length}건 (방문 ${L.filter(r=>r.status==='방문').length})</p>
+ <table><thead><tr><th>시간·상품</th><th>예약번호</th><th>이름</th><th>연락처</th><th>인원</th><th>상태</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td>${E(slotTxt(r.slot))}<br><small>${EM[r.item]||''} ${E(r.item)}</small></td><td>${E(r.code)}</td><td>${E(r.name)}</td><td>${E(r.phone.slice(0,3)+'-'+r.phone.slice(3,-4)+'-'+r.phone.slice(-4))}</td><td>${r.qty}명</td><td><span class="st s-${E(r.status)}">${E(r.status)}</span><br><small>${r.pay==='구매완료'?'구매 확인':r.pay===null?'':r.pay==='현장'?(/매표소 결제/.test(r.memo||'')?'매표소 결제':'<b style="color:#e0532f">결제 전</b>'):E(r.pay)}</small></td><td><button data-a="ss" data-v="${r.id}" data-s="방문">방문</button><button data-a="ss" data-v="${r.id}" data-s="취소">취소</button></td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center;padding:30px;color:#888">이 날짜 예약이 없어요</td></tr>'}</tbody></table></div>`}
+async function sload(){try{R.list=await rpc('jkp_resv_list',{p_pin:R.pin,p_day:R.day});R.msg=''}catch(e){R.msg=e.message==='PIN'?'PIN이 맞지 않아요':e.message;R.pin='';try{sessionStorage.removeItem('jkp-pin')}catch(x){}}draw()}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;R.msg='';
+ if(a==='mode'){Object.assign(R,fresh(),{mode:v});draw();scrollTo(0,0);return}
+ if(a==='check'){await check();return}
+ if(a==='more'){R.done=null;R.item=R.slot=R.unit=null;R.step=1;await check();return}
+ if(a==='moredays'){R.span=(R.span||14)+14;draw();return}
+ if(a==='item'){R.item=v;R.slot=null;R.unit=null;R.U=[];R.step=3;const it=IT();if(it.slots&&it.slots.length===1&&it.kind==='cabin')R.slot=null;draw();scrollTo(0,0);return}
+ if(a==='day'){R.day=v;R.slot=null;R.unit=null;R.U=[];await loadA();return}
+ if(a==='slot'){R.slot=v;R.unit=null;if(isCab()){draw();await loadU();return}draw();return}
+ if(a==='unit'){R.unit=v;draw();return}
+ if(a==='q'){R.qty=Math.max(1,Math.min(maxQ(),R.qty+ +v));draw();return}
+ if(a==='k'){let d=R.phone;if(v==='C')d='';else if(v==='B')d=d.slice(0,-1);else if(d.length<11)d+=v;R.phone=d;draw();return}
+ if(a==='back'){R.step=Math.max(1,R.step-1);draw();return}
+ if(a==='home'){Object.assign(R,fresh());loadA();return}
+ if(a==='next'){if(R.step===3){R.step=4;R.qty=Math.min(R.qty,maxQ());draw();scrollTo(0,0);return}
+  if(R.busy)return;R.busy=true;draw();try{const r=await rpc('jkp_resv_buy',{p:{day:R.day,item:R.item,slot:R.slot,qty:R.qty,name:R.name.trim(),phone:R.phone,order:R.order.trim()||null,unit:R.unit,dev:DEV||null,pin:R.mode==='staff'?R.pin:null}});R.busy=false;
+   if(!r.ok){R.msg=r.msg||'예약하지 못했어요';if(/자리|시간/.test(R.msg)&&!r.need_buy){R.step=3;R.unit=null;await loadA();if(isCab()&&R.slot)await loadU();return}draw();return}
+   R.done=r;draw();scrollTo(0,0)}catch(x){R.busy=false;R.msg=x.message==='PIN'?'직원 PIN을 다시 확인해 주세요':'인터넷 연결을 확인해 주세요';draw()}return}
+ if(a==='pin'){R.pin=(document.getElementById('pin').value||'').trim();if(!R.pin)return;try{sessionStorage.setItem('jkp-pin',R.pin)}catch(x){}await sload();return}
+ if(a==='sbook'){const p=R.pin;Object.assign(R,fresh(),{staff:false,mode:'staff',pin:p});await loadA();return}
+ if(a==='out'){R.staff=false;draw();return}
+ if(a==='sref'){R.day=document.getElementById('sd').value||R.day;await sload();return}
+ if(a==='ss'){if(!confirm(b.dataset.s+'(으)로 바꿀까요?'))return;try{await rpc('jkp_resv_set',{p_pin:R.pin,p_id:+v,p_status:b.dataset.s})}catch(x){}await sload();return}
+});
+if(!KKEY){const h=document.getElementById('tohome');h.href='https://jamsamuseum.co.kr/#winterbook';h.textContent='← 홈페이지'}
+document.getElementById('staffbtn').onclick=()=>{R.staff=true;try{R.pin=sessionStorage.getItem('jkp-pin')||''}catch(e){}if(R.pin)sload();else draw()};
+loadA();
+</script>
+</body>
+</html>

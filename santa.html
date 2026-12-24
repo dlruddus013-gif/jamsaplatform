@@ -73,20 +73,21 @@ input.pin{width:100%;-webkit-text-security:disc;letter-spacing:.3em;font-size:22
 <section id="sWait" hidden><h2 id="wT"></h2><p id="wB"></p><a class="btn line" href="/">박물관 홈페이지 보기</a></section>
 
 <section id="sStart" hidden>
-  <h2>먼저 내 인증번호를 받아 주세요</h2>
-  <p>후기에 이 번호를 적어 주셔야 머리띠를 드릴 수 있어요.</p>
+  <h2>휴대폰 번호로 응모해 주세요</h2>
+  <p>응모한 다음 후기를 쓰고 매표소에서 머리띠를 받아요.</p>
   <form id="fs" novalidate>
     <label for="ph">휴대폰 번호</label><input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01012345678" maxlength="13">
     <label class="agree"><input type="checkbox" id="ag"><span>만 14세 이상이며, 아래 참여 규칙과 개인정보 수집·이용에 동의해요 (필수)</span></label>
-    <button class="btn" id="bs">인증번호 받기</button><p class="err" id="e0" role="alert"></p>
+    <button class="btn" id="bs">응모하기</button><p class="err" id="e0" role="alert"></p>
   </form>
 </section>
 
 <section id="sMe" hidden>
-  <div class="code"><p>내 인증번호</p><b id="cd"></b><p class="clk" id="clk"></p></div>
-  <div id="call" class="call" style="margin-top:16px" hidden><b>매표소에서 이 화면을 보여 주세요</b>직원이 휴대폰에서 후기를 확인하고 아래 버튼을 눌러 드려요. 후기 화면도 열 수 있게 준비해 주세요.<button type="button" class="btn" id="use" style="margin-top:14px">직원 사용처리</button></div>
+  <div class="code"><p>응모한 휴대폰 뒤 4자리</p><b id="cd"></b><p class="clk" id="clk"></p></div>
+  <div id="call" class="call" style="margin-top:16px" hidden><b>매표소에서 이 화면을 보여 주세요</b>직원이 후기를 확인하고 아래 버튼을 눌러 드려요. 내 계정에서 후기를 열어 두면 빨라요.<button type="button" class="btn" id="use" style="margin-top:14px">직원 사용처리</button></div>
   <div id="done" class="done" hidden></div>
-  <h2 style="margin-top:26px">후기 맨 앞에 붙여 넣어 주세요</h2>
+  <h2 style="margin-top:26px">후기 맨 앞에 이 한 줄을 넣어 주세요</h2>
+  <p style="margin:0 0 12px">선물을 받은 후기라는 표시예요. 나머지는 느낀 그대로 자유롭게 써 주세요.</p>
   <p class="quote" id="qt"></p>
   <button class="btn line" id="cp" type="button">문구 복사하기</button>
   <h2 style="margin-top:28px">어디에 쓰셨나요?</h2>
@@ -95,8 +96,8 @@ input.pin{width:100%;-webkit-text-security:disc;letter-spacing:.3em;font-size:22
 
 <section id="how"><h2>머리띠 받는 방법</h2>
   <ol class="how">
-    <li><b>인증번호 받기</b>이벤트 날 박물관에서 이 페이지에 휴대폰 번호를 넣어요.</li>
-    <li><b>후기 쓰기</b>문구를 복사해 네이버 리뷰, 인스타, 맘카페 후기 맨 앞에 붙여 넣어요.</li>
+    <li><b>응모하기</b>이벤트 날 박물관에서 이 페이지에 휴대폰 번호를 넣어요.</li>
+    <li><b>후기 쓰기</b>네이버 리뷰, 인스타, 맘카페 중에서 골라 써요. 맨 앞에 선물 표시 한 줄을 넣어요.</li>
     <li><b>캡처 제출하기</b>올린 후기 화면을 캡처해서 내요. 인스타와 맘카페는 글 주소도 함께 넣어요.</li>
     <li><b>매표소에서 사용하기</b>이 화면을 보여 주면 직원이 [직원 사용처리]를 눌러요. 초록색으로 바뀌면 머리띠를 받아요.</li>
   </ol>
@@ -112,7 +113,7 @@ input.pin{width:100%;-webkit-text-security:disc;letter-spacing:.3em;font-size:22
   </ul></details>
   <details><summary>개인정보 수집·이용 안내</summary><ul>
     <li>수집 항목: 휴대폰 번호(암호화한 값과 뒤 4자리만 저장), 닉네임, 글 주소, 후기 캡처, 접속 정보(IP, 기기 구분값)</li>
-    <li>이용 목적: 중복·부정 참여 확인, 머리띠 지급, 후기 유지 확인(글 주소와 네이버 리뷰를 자동으로 열어 인증번호 확인)</li>
+    <li>이용 목적: 중복·부정 참여 확인, 머리띠 지급, 후기 유지 확인(글 주소와 네이버 리뷰를 자동으로 열어 닉네임 확인)</li>
     <li>보관 기간: 참여일부터 37일 뒤 자동 삭제. 후기를 삭제한 경우에만 암호화한 번호를 1년 보관</li>
     <li>동의하지 않을 수 있지만, 그 경우 이벤트에 참여할 수 없어요.</li>
   </ul></details>
@@ -120,8 +121,8 @@ input.pin{width:100%;-webkit-text-security:disc;letter-spacing:.3em;font-size:22
 </section>
 </main>
 <dialog id="dl" aria-labelledby="dT"><form id="fu" novalidate autocomplete="off">
-  <h2 id="dT">직원 사용처리</h2><p style="margin:0 0 6px">직원이 직접 눌러 주세요. <b>자동 확인 완료</b>가 아닌 후기는 고객 휴대폰에서 실제 글을 열어 확인해 주세요.</p>
-  <ul class="ck"><li>캡처가 아닌 실제 후기가 열려요</li><li><b id="dC"></b> 번호가 적혀 있어요</li><li>오늘 쓴 글이에요</li></ul>
+  <h2 id="dT">직원 사용처리</h2><p style="margin:0 0 6px">직원이 직접 눌러 주세요. 고객 휴대폰에서 후기를 열어 세 가지를 확인해요.</p>
+  <ul class="ck"><li>캡처가 아닌 실제 후기가 열려요</li><li>고객 계정의 글이에요 (수정·삭제 메뉴가 보여요)</li><li>오늘 쓴 글이에요</li></ul>
   <div id="dL"></div>
   <label for="pn">직원 비밀번호</label><input id="pn" class="pin" type="tel" inputmode="numeric" maxlength="8" autocomplete="off" name="santa-staff-code">
   <p class="err" id="e2" role="alert"></p>
@@ -138,23 +139,23 @@ if(TEST){document.documentElement.classList.add('test');document.title='[테스�
 let TK=LS.g(LK+'tok'),ME=null,INFO=null,OPEN=null,SHOT=null,JUST=0;
 let VID=LS.g(LK+'vid');if(!VID){VID=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random();LS.s(LK+'vid',VID)}
 const CH={naver:['네이버 리뷰','영수증이나 예약으로 방문 인증한 리뷰'],insta:['인스타그램','공개 계정의 게시물 또는 릴스'],cafe:['맘카페','지역 맘카페에 쓴 방문 후기']};
-const HOW={naver:['<a href="https://map.naver.com/p/search/%EC%9E%A0%EC%82%AC%EB%B0%95%EB%AC%BC%EA%B4%80/place/1591058710" target="_blank" rel="noopener">네이버에서 한국잠사박물관</a>을 열고 영수증 또는 예약으로 리뷰를 써요.','복사한 문구를 리뷰 맨 앞에 붙여 넣어요.','올라간 리뷰 화면을 캡처해요.'],insta:['공개 계정으로 게시물이나 릴스를 올려요. 스토리는 참여할 수 없어요.','복사한 문구를 본문 맨 앞에 붙여 넣어요.','게시물의 [링크 복사]를 누르고, 화면을 캡처해요.'],cafe:['카페 규칙에 맞는 게시판에 방문 후기를 써요.','복사한 문구를 글 맨 앞에 붙여 넣어요.','글의 [URL 복사]를 누르고, 화면을 캡처해요.']};
-const AT={ok:'✓ 글 자동 확인 완료',wait:'글을 자동으로 확인하고 있어요',staff:'직원이 후기를 직접 확인해 드려요'};
+const HOW={naver:['<a href="https://map.naver.com/p/search/%EC%9E%A0%EC%82%AC%EB%B0%95%EB%AC%BC%EA%B4%80/place/1591058710" target="_blank" rel="noopener">네이버에서 한국잠사박물관</a>을 열고 영수증 또는 예약으로 리뷰를 써요.','맨 앞에 위의 한 줄을 넣고 자유롭게 써요.','올라간 리뷰 화면을 캡처해요.'],insta:['공개 계정으로 게시물이나 릴스를 올려요. 스토리는 참여할 수 없어요.','맨 앞에 위의 한 줄을 넣고 자유롭게 써요.','게시물의 [링크 복사]를 누르고, 화면을 캡처해요.'],cafe:['카페 규칙에 맞는 게시판에 방문 후기를 써요.','맨 앞에 위의 한 줄을 넣고 자유롭게 써요.','글의 [URL 복사]를 누르고, 화면을 캡처해요.']};
+const AT={ok:'✓ 올린 글을 찾았어요',wait:'올린 글을 찾고 있어요',staff:'직원이 후기를 직접 확인해 드려요'};
 const ST={pending:'직원 확인 대기',given:'사용 완료',rejected:'다시 제출 필요',removed:'후기 삭제 확인'};
 const md=d=>{const[y,m,x]=d.split('-');return `${+m}월 ${+x}일`};
-const phrase=()=>`[이벤트 참여 후기] 한국잠사박물관에서 산타 머리띠를 선물받는 이벤트에 참여해 썼어요. #산타${ME.code}`;
+const phrase=()=>'산타 머리띠를 선물받는 이벤트에 참여하고 쓴 후기예요.';
 function view(){const i=INFO,me=!!ME;$('#hmax').textContent=i.max;
  if(i.from===i.to)$('#hd').textContent=md(i.from)+' '+'일월화수목금토'[new Date(i.from+'T00:00:00').getDay()]+'요일, 하루만';else $('#hd').textContent=md(i.from)+'부터 '+md(i.to)+'까지';
  const sold=i.left===0;
  $('#sMe').hidden=!me;$('#sStart').hidden=me||!i.open||sold;$('#sWait').hidden=me||(i.open&&!sold);
  $('#hero').classList.toggle('small',me);$('#himg').src=me?'/img/santa/wide.jpg':'/img/santa/hero.jpg';
  if(!me){if(sold){$('#wT').textContent='준비한 머리띠를 모두 드렸어요';$('#wB').textContent='많이 참여해 주셔서 고맙습니다.'}
-  else if(i.on&&i.today<i.from){$('#wT').textContent=md(i.from)+'에 시작해요';$('#wB').textContent='당일 이 페이지에서 인증번호를 받고, 박물관에서 후기를 써 주세요.'}
+  else if(i.on&&i.today<i.from){$('#wT').textContent=md(i.from)+'에 시작해요';$('#wB').textContent='당일 이 페이지에서 응모하고, 박물관에서 후기를 써 주세요.'}
   else{$('#wT').textContent='이벤트가 끝났어요';$('#wB').textContent='다음 이벤트에서 만나요.'}return}
- $('#cd').textContent='#산타'+ME.code;$('#qt').innerHTML=E(phrase()).replace(/#산타\d+/,'<b style="white-space:nowrap">$&</b>');$('#call').hidden=!ME.items.some(x=>x.status==='pending');const g=ME.items.filter(x=>x.status==='given');$('#done').hidden=!g.length;if(g.length)$('#done').innerHTML=`<b>${TEST?`테스트 사용처리 ${JUST||g.length}개 완료`:JUST?`지금 머리띠 ${JUST}개를 드려 주세요`:'사용 완료'}</b>${g.map(x=>CH[x.channel][0]).join(', ')} 사용 완료, 모두 ${g.length}개`;draw()}
+ $('#cd').textContent=ME.last4;$('#qt').textContent=phrase();$('#call').hidden=!ME.items.some(x=>x.status==='pending');const g=ME.items.filter(x=>x.status==='given');$('#done').hidden=!g.length;if(g.length)$('#done').innerHTML=`<b>${TEST?`테스트 사용처리 ${JUST||g.length}개 완료`:JUST?`지금 머리띠 ${JUST}개를 드려 주세요`:'사용 완료'}</b>${g.map(x=>CH[x.channel][0]).join(', ')} 사용 완료, 모두 ${g.length}개`;draw()}
 const pend=()=>ME.items.filter(x=>x.status==='pending'),picked=()=>[...document.querySelectorAll('#dL input:checked')].map(x=>+x.value);
 const cnt=()=>{const n=picked().length;$('#dB').textContent=n?`머리띠 ${n}개 사용처리`:'후기를 골라 주세요';$('#dB').disabled=!n};
-$('#use').onclick=()=>{$('#dC').textContent='#산타'+ME.code;$('#dL').innerHTML=pend().map(x=>`<label class="pick"><input type="checkbox" value="${x.id}" checked><span>${CH[x.channel][0]}<small class="au ${x.auto||'staff'}">${x.auto==='ok'?'✓ 인증번호 자동 확인 완료':x.auto==='wait'?'자동 확인 중, 급하면 직접 열어 확인':'직접 열어 확인해 주세요'}</small></span></label>`).join('');$('#pn').value='';$('#e2').textContent='';cnt();$('#dl').showModal();$('#pn').focus()};
+$('#use').onclick=()=>{$('#dL').innerHTML=pend().map(x=>`<label class="pick"><input type="checkbox" value="${x.id}" checked><span>${CH[x.channel][0]}<small class="au ${x.auto||'staff'}">${x.auto==='ok'?'✓ 닉네임으로 글을 찾았어요':x.auto==='wait'?'글을 찾는 중이에요':'글을 못 찾았어요. 꼼꼼히 봐 주세요'}</small></span></label>`).join('');$('#pn').value='';$('#e2').textContent='';cnt();$('#dl').showModal();$('#pn').focus()};
 $('#dL').onchange=cnt;$('#dX').onclick=()=>$('#dl').close();$('#dl').addEventListener('close',()=>{$('#pn').value=''});
 const cur=c=>ME.items.filter(x=>x.channel===c).pop();
 function draw(){const used=ME.items.filter(x=>x.status!=='rejected').length,full=used>=INFO.max,can=INFO.open&&INFO.left!==0;

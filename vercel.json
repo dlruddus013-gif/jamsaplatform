@@ -56,5 +56,12 @@
       "source": "/santa-test",
       "destination": "/santa"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/saju",
+      "destination": "https://jamsa-saju.vercel.app/",
+      "permanent": false
+    }
   ]
 }

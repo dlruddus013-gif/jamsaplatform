@@ -38,6 +38,7 @@ input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{o
 .btn.line{background:transparent;color:var(--deep);border:1.5px solid var(--deep)}
 .btn:disabled{opacity:.5;cursor:default}
 .agree{display:flex;gap:10px;align-items:flex-start;margin:18px 0;font-weight:400}.agree input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:var(--red)}
+.ok2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}.ok2 div{border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.5}.ok2 b{display:block}.ok2 .y{background:#e6f4ea;color:#14532d}.ok2 .n{background:#fdeaea;color:#8a1226}
 .err{color:#a3142b;font-weight:600;min-height:1.6em;margin:8px 0 0}
 .code{background:var(--wine);color:var(--cream);border-radius:14px;padding:20px;text-align:center}
 .code b{display:block;font-weight:800;font-size:46px;line-height:1.2;letter-spacing:.01em}
@@ -98,7 +99,7 @@ input.pin{width:100%;-webkit-text-security:disc;letter-spacing:.3em;font-size:22
   <ol class="how">
     <li><b>응모하기</b>이벤트 날 박물관에서 이 페이지에 휴대폰 번호를 넣어요.</li>
     <li><b>후기 쓰기</b>네이버 리뷰, 인스타, 맘카페 중에서 골라 써요. 맨 앞에 선물 표시 한 줄을 넣어요.</li>
-    <li><b>캡처 제출하기</b>올린 후기 화면을 캡처해서 내요. 인스타와 맘카페는 글 주소도 함께 넣어요.</li>
+    <li><b>캡처 제출하기</b>올린 후기 화면을 캡처해서 내요. 현장에서 찍은 사진은 자동으로 걸러져요. 인스타와 맘카페는 글 주소도 함께 넣어요.</li>
     <li><b>매표소에서 사용하기</b>이 화면을 보여 주면 직원이 [직원 사용처리]를 눌러요. 초록색으로 바뀌면 머리띠를 받아요.</li>
   </ol>
   <p class="hown">사용처리는 직원이 해 드려요. 한 번 사용한 후기로는 다시 받을 수 없고, 박물관을 나가기 전 매표소에서 받아 주세요.</p>
@@ -113,6 +114,7 @@ input.pin{width:100%;-webkit-text-security:disc;letter-spacing:.3em;font-size:22
   </ul></details>
   <details><summary>개인정보 수집·이용 안내</summary><ul>
     <li>수집 항목: 휴대폰 번호(암호화한 값과 뒤 4자리만 저장), 닉네임, 글 주소, 후기 캡처, 접속 정보(IP, 기기 구분값)</li>
+    <li>자동 확인: 올린 캡처가 후기 화면인지 외부 AI 서비스(미국 Anthropic)로 보내 확인해요. 휴대폰 번호는 보내지 않아요</li>
     <li>이용 목적: 중복·부정 참여 확인, 머리띠 지급, 후기 유지 확인(글 주소와 네이버 리뷰를 자동으로 열어 닉네임 확인)</li>
     <li>보관 기간: 참여일부터 37일 뒤 자동 삭제. 후기를 삭제한 경우에만 암호화한 번호를 1년 보관</li>
     <li>동의하지 않을 수 있지만, 그 경우 이벤트에 참여할 수 없어요.</li>
@@ -133,6 +135,7 @@ const SB='https://ewxquecxsxsfhyzfaaci.supabase.co',KEY='sb_publishable_G2wWHOhR
 const TEST=/\/santa-test\/?$/.test(location.pathname),FX=TEST?'sntest_':'santa_',LK=TEST?'sntest_':'santa_';
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const sub=async a=>{let r;try{r=await fetch(SB+'/functions/v1/santa-submit',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a)})}catch(e){throw new Error('인터넷 연결을 확인하고 다시 눌러 주세요')}if(!r.ok)throw new Error('잠시 연결이 어려워요. 다시 눌러 주세요');return r.json()};
 const rpc=async(f,a)=>{let r;try{r=await fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})})}catch(e){throw new Error('인터넷 연결을 확인하고 다시 눌러 주세요')}if(!r.ok)throw new Error('잠시 연결이 어려워요. 다시 눌러 주세요');return r.json()};
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)};
 if(TEST){document.documentElement.classList.add('test');document.title='[테스트] '+document.title;const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.appendChild(m);const b=document.createElement('div');b.className='tb';b.innerHTML='<b>테스트 화면</b> 실제 이벤트가 아니에요. 머리띠는 드리지 않아요.<br>직원 비밀번호 123456 <button type="button" id="rs">처음부터 다시</button>';document.body.prepend(b);b.querySelector('#rs').onclick=async()=>{if(TK)try{await rpc('sntest_reset',{p_tok:TK})}catch(e){}LS.d(LK+'tok');location.reload()}}
@@ -164,7 +167,7 @@ function draw(){const used=ME.items.filter(x=>x.status!=='rejected').length,full
 function form(c){return `<form class="f" data-c="${c}" novalidate><ol>${HOW[c].map(h=>`<li>${h}</li>`).join('')}</ol>
  <label for="nk">후기에 보이는 닉네임${c==='insta'?' (아이디)':''}</label><input id="nk" type="text" maxlength="60" autocomplete="off">
  ${c==='naver'?'':`<label for="lk">글 주소</label><input id="lk" type="url" inputmode="url" autocomplete="off" placeholder="${c==='insta'?'https://www.instagram.com/p/…':'https://cafe.naver.com/…'}">`}
- <label>후기 캡처</label><label class="file"><input type="file" id="fl" accept="image/*"><span id="fv">캡처 사진 고르기</span></label>
+ <label>올라간 후기 화면 캡처</label><div class="ok2"><div class="y"><b>○ 접수돼요</b>${c==='naver'?'별점과 글이 보이는 리뷰 화면, 리뷰 쓰기 완료 화면':'올린 글과 작성자가 보이는 화면'}</div><div class="n"><b>✕ 접수 안 돼요</b>현장에서 찍은 사진, 쓰는 중인 화면, 이 이벤트 페이지</div></div><label class="file"><input type="file" id="fl" accept="image/*"><span id="fv">캡처 사진 고르기</span></label>
  <button class="btn">제출하기</button><p class="err" id="e1" role="alert"></p></form>`}
 async function shot(f){const u=URL.createObjectURL(f);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('이미지를 열 수 없어요. 다른 캡처를 골라 주세요'));i.src=u});
  let k=Math.min(1,1000/im.naturalWidth,2200/im.naturalHeight),q=.78,d;const c=document.createElement('canvas');
@@ -180,8 +183,8 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(!f.dataset.c)return;if(!$('#nk').value.trim()){er.textContent='후기에 보이는 닉네임을 적어 주세요';$('#nk').focus();return}
  if($('#lk')&&!$('#lk').value.trim()){er.textContent='글 주소를 붙여 넣어 주세요';$('#lk').focus();return}
  if(!SHOT){er.textContent='올린 후기 화면을 캡처해서 골라 주세요';return}
- b.disabled=true;b.textContent='제출하고 있어요';try{const r=await rpc(FX+'submit',{p_tok:TK,p_channel:f.dataset.c,p:{nickname:$('#nk').value,link:$('#lk')?$('#lk').value:'',shot:SHOT.d,dh:SHOT.h}});
-  if(r.ok){ME=r.me;OPEN=null;SHOT=null;view();scrollTo({top:0,behavior:'smooth'});toast('제출했어요. 매표소로 와 주세요');return}if(r.relogin){TK=null;ME=null;LS.d(LK+'tok');view()}er.textContent=r.msg}catch(x){er.textContent=x.message}b.disabled=false;b.textContent='제출하기'});
+ b.disabled=true;b.textContent='후기 화면인지 확인하고 있어요';try{const r=await sub({p_tok:TK,p_channel:f.dataset.c,test:TEST,p:{nickname:$('#nk').value,link:$('#lk')?$('#lk').value:'',shot:SHOT.d,dh:SHOT.h}});
+  if(r.ok){ME=r.me;OPEN=null;SHOT=null;view();scrollTo({top:0,behavior:'smooth'});toast('제출했어요. 매표소로 와 주세요');return}if(r.relogin){TK=null;ME=null;LS.d(LK+'tok');view()}if(r.shot){SHOT=null;$('#fl').value='';$('#fv').textContent='캡처 사진 다시 고르기'}er.textContent=r.msg}catch(x){er.textContent=x.message}b.disabled=false;b.textContent='제출하기'});
 setInterval(()=>{if(ME)$('#clk').textContent=new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})},1000);
 async function sync(){if(!TK||document.hidden||OPEN||$('#dl').open)return;try{const r=await rpc(FX+'me',{p_tok:TK});if(r.ok){const was=ME&&JSON.stringify([ME.items,INFO]);const g=ME&&r.me.items.some(x=>x.status==='given'&&ME.items.some(y=>y.id===x.id&&y.status==='pending'));ME=r.me;INFO=r.info;if(was!==JSON.stringify([ME.items,INFO]))view();if(g)toast('머리띠 사용처리가 끝났어요. 메리 크리스마스!')}else{TK=null;ME=null;LS.d(LK+'tok');view()}}catch(e){}}
 (async()=>{try{INFO=await rpc(FX+'info');if(TK){const r=await rpc(FX+'me',{p_tok:TK});if(r.ok)ME=r.me;else{TK=null;LS.d(LK+'tok')}}view()}catch(e){$('#sWait').hidden=false;$('#wT').textContent='페이지를 불러오지 못했어요';$('#wB').textContent=e.message+'.'}setInterval(sync,6000)})();

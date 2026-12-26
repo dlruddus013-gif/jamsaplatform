@@ -5,10 +5,10 @@
   const INFO = {}; let busy = false, lastAsk = '';
   const fmt = (t) => t ? new Date(t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
   const st = document.createElement('style');
-  st.textContent = '.k80{grid-column:1/-1;background:#f4ecfb;border:1px solid #dcc8f0;border-radius:12px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}.k80 b.t{color:#7a3cb0}.k80 .ok{color:#2f7d46;font-weight:800}.k80 .no{color:#b5462f;font-weight:800}.k80 .phs{flex:0 0 100%;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}.k80 figure{margin:0;text-align:center;font-size:13px}.k80 figure img,.k80 figure i{width:104px;height:130px;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:0 3px 10px rgba(60,40,120,.2);background:#e9e0f2;display:grid;place-items:center;font-style:normal;color:#7a6a88;cursor:zoom-in}.k80z{position:fixed;inset:0;z-index:99999;background:rgba(20,10,30,.8);display:grid;place-items:center;cursor:zoom-out}.k80z img{max-width:92vw;max-height:92vh;border-radius:16px}';
+  st.textContent = '.k80{grid-column:1/-1;background:#f4ecfb;border:1px solid #dcc8f0;border-radius:12px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}.k80 b.t{color:#7a3cb0}.k80 span.ok,.k80 span.no{background:none;padding:0;border:0;display:inline;font-weight:800}.k80 span.ok{color:#2f7d46}.k80 span.no{color:#b5462f}.k80 .vis{background:#7a3cb0;color:#fff;border-radius:999px;padding:3px 12px;font-weight:800}.k80 .phs{flex:0 0 100%;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}.k80 figure{margin:0;text-align:center;font-size:13px}.k80 figure img,.k80 figure i{width:104px;height:130px;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:0 3px 10px rgba(60,40,120,.2);background:#e9e0f2;display:grid;place-items:center;font-style:normal;color:#7a6a88;cursor:zoom-in}.k80z{position:fixed;inset:0;z-index:99999;background:rgba(20,10,30,.8);display:grid;place-items:center;cursor:zoom-out}.k80z img{max-width:92vw;max-height:92vh;border-radius:16px}';
   document.head.appendChild(st);
-  async function load(codes) {
-    const need = codes.filter((c) => !(c in INFO)); const key = need.sort().join(',');
+  async function load(codes, force) {
+    const need = codes.filter((c) => force || !(c in INFO)); const key = need.sort().join(',');
     if (!need.length || busy || key === lastAsk) return; busy = true; lastAsk = key;
     try {
       let k = '', pin = ''; try { k = localStorage.getItem('jkp-kiosk-key') || ''; pin = sessionStorage.getItem('jkp-pin') || ''; } catch (e) {}
@@ -43,12 +43,19 @@
     paint();
   }
   const pic = (id, t, name) => `<figure>${t ? `<i data-p="${E(id)}|${E(t)}">불러오는 중</i>` : '<i>사진 없음</i>'}<b>${E(name || '')}</b></figure>`;
+  const md = (d) => String(d || '').slice(5).replace('-', '/');
+  function visits(v) {
+    if (!v) return '';
+    const n = +v.total || 0; if (!n) return '<span class="vis">방문 기록 없음</span>';
+    return `<span class="vis">총 ${n}번 방문</span><span>${n > 1 ? '첫 방문 ' + E(md(v.first)) + (v.prev ? ' · 지난 방문 ' + E(md(v.prev)) : '') : '첫 방문이에요'}</span>`;
+  }
   function box(code) {
     const x = INFO[code];
     if (x === undefined) return '<div class="k80"><b class="t">🎫 시즌권 등록</b> 확인 중…</div>';
     if (x === null) return '<div class="k80"><b class="t">🎫 시즌권 등록</b> <span class="no">등록 정보 없음</span> · 시즌권 관리에서 등록 여부를 확인해 주세요</div>';
     const reg = !!x.registered_at;
     return `<div class="k80">${PIC[code] && PIC[code].ok ? `<div class="phs">${pic(code, PIC[code].t, x.holder)}${PIC[code].m.map((m, i) => pic(code + '-' + i, m.photo, m.name)).join('')}</div>` : PIC[code] && PIC[code].nokey ? '<div class="phs">사진은 키오스크로 등록된 기기에서 보여요</div>' : ''}<b class="t">🎫 시즌권 등록</b>
+      ${visits(x.visits)}
       <span class="${reg ? 'ok' : 'no'}">${reg ? '등록 완료' : '미등록'}</span>
       <span>번호 <strong>${E(x.pass_no)}</strong></span>
       <span>사용자 <strong>${E(x.holder || '-')}</strong>${x.buyer && x.buyer !== x.holder ? ' (구매 ' + E(x.buyer) + ')' : ''}</span>
@@ -65,7 +72,7 @@
       const code = tr.children[2].textContent.trim().replace(/-/g, '').toUpperCase();
       const g = d.querySelector('.k13'); if (!g || !/^JS\d{2}/.test(code) && !/시즌권/.test(g.textContent)) return;
       codes.push(code); if (INFO[code]) loadPic(code);
-      const sig = code + ':' + (INFO[code] === undefined ? 'u' : INFO[code] === null ? 'n' : 'y') + (PIC[code] && !PIC[code].busy ? 'p' : '');
+      const sig = code + ':' + (INFO[code] === undefined ? 'u' : INFO[code] === null ? 'n' : 'y' + ((INFO[code].visits || {}).total || 0)) + (PIC[code] && !PIC[code].busy ? 'p' : '');
       const old = g.querySelector('.k80'); if (old && old.dataset.s === sig) return;
       if (old) old.remove();
       g.insertAdjacentHTML('afterbegin', box(code)); g.querySelector('.k80').dataset.s = sig;
@@ -74,5 +81,5 @@
   }
   let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(paint, 120); }).observe(document.body, { childList: true, subtree: true });
   window.addEventListener('hashchange', () => setTimeout(paint, 300)); setTimeout(paint, 300);
-  setInterval(() => { if (location.hash === '#pos') { lastAsk = ''; Object.keys(INFO).forEach((k) => { if (INFO[k] === null) delete INFO[k]; }); paint(); } }, 60000);
+  setInterval(() => { if (location.hash === '#pos') { lastAsk = ''; Object.keys(INFO).forEach((k) => { if (INFO[k] === null) delete INFO[k]; }); paint(); const have = Object.keys(INFO); if (have.length) load(have, true); } }, 60000);
 })();
